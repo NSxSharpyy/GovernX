@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "scan_id": "550e8400-e29b-41d4-a716-446655440000",
+  "timestamp": "2026-12-18T14:30:00Z",
+  "organization_id": "org-fintech-alpha",
+  "environment": "production",
+  "findings": [
+    {
+      "check_id": "AWS_IAM_MFA_ENABLED",
+      "provider": "aws",
+      "service": "IAM",
+      "resource_id": "arn:aws:iam::123456789012:user/admin-ops",
+      "status": "FAIL",
+      "raw_severity": "CRITICAL",
+      "evidence": {
+        "mfa_active": false,
+        "last_login": "2026-12-17T09:12:00Z"
+      }
+    },
+    {
+      "check_id": "AWS_S3_PUBLIC_ACCESS_BLOCK",
+      "provider": "aws",
+      "service": "S3",
+      "resource_id": "arn:aws:s3:::prod-customer-kyc-docs",
+      "status": "PASS",
+      "raw_severity": "HIGH",
+      "evidence": {
+        "block_public_acls": true,
+        "block_public_policy": true
+      }
+    }
+  ]
+}

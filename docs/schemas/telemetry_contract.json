@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GovernX Telemetry Ingestion Contract v1",
+  "description": "Standardized telemetry payload sent from cloud/endpoint collectors (Member 1) to GovernX Mapping Engine (Member 2 & 3).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scan_id",
+    "timestamp",
+    "organization_id",
+    "environment",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "scan_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the telemetry ingestion batch"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the check execution"
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "Tenant or organization identifier"
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "production",
+        "staging",
+        "development"
+      ],
+      "default": "production"
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "provider",
+          "service",
+          "resource_id",
+          "status",
+          "raw_severity"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "description": "Canonical technical check ID mapped to NIST CSF 2.0 (e.g., AWS_IAM_MFA_ENABLED)"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "aws",
+              "azure",
+              "gcp",
+              "active_directory",
+              "edr",
+              "saas"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "description": "Cloud or infra service name (e.g., IAM, S3, CloudTrail, GuardDuty, RDS)"
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "ARN or unique identifier of the audited asset"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "WARNING",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "raw_severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Key-value metadata supporting the pass/fail result",
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}
