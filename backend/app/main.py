@@ -1,0 +1,79 @@
+"""Main FastAPI application for the GovernX Backend API."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_redoc_html
+from fastapi.responses import HTMLResponse
+
+from app.core.config import settings
+from app.models.schemas import HealthResponse
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description=(
+        "Backend API for GovernX, an automated NIST CSF 2.0 "
+        "Compliance and Risk Quantification Engine."
+    ),
+    redoc_url=None,
+)
+
+
+# Fixed ReDoc version to avoid incompatible moving release tags.
+REDOC_JS_URL = (
+    "https://cdn.jsdelivr.net/npm/"
+    "redoc@2.1.5/bundles/redoc.standalone.js"
+)
+
+
+# Allow cross-origin requests from approved frontend origins.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get(
+    "/",
+    tags=["General"],
+    summary="Backend welcome endpoint",
+)
+def root() -> dict[str, str]:
+    """Return a welcome message for the GovernX Backend API."""
+    return {
+        "message": f"Welcome to the {settings.APP_NAME}"
+    }
+
+
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    tags=["Health"],
+    summary="Backend health check",
+)
+def health_check() -> HealthResponse:
+    """Confirm that the backend application is responding."""
+    return HealthResponse(
+        status="ok",
+        app_name=settings.APP_NAME,
+        version=settings.APP_VERSION,
+    )
+
+
+@app.get(
+    "/redoc",
+    include_in_schema=False,
+    response_class=HTMLResponse,
+)
+def custom_redoc() -> HTMLResponse:
+    """Serve ReDoc using a fixed JavaScript version."""
+    return get_redoc_html(
+        openapi_url=app.openapi_url,
+        title=f"{settings.APP_NAME} - ReDoc",
+        redoc_js_url=REDOC_JS_URL,
+        with_google_fonts=False,
+    )

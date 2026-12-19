@@ -1,0 +1,647 @@
+# GovernX Backend API
+
+Backend API component of GovernX, an automated NIST Cybersecurity
+Framework (CSF) 2.0 Compliance and Risk Quantification Engine.
+
+## Project Overview
+
+The GovernX Backend API is designed to provide a centralized
+application interface for communication between the frontend,
+compliance assessment modules, cloud ingestion services,
+and risk quantification components.
+
+The backend uses FastAPI and follows a modular architecture
+to support future service integration, validation, testing,
+and security controls.
+
+## Development Status
+
+**Current milestone:** Day 1 - FastAPI Scaffolding
+
+**Application version:** 0.1.0
+
+**Development branch:** `backend-api`
+
+### Implemented Features
+
+- FastAPI application initialization.
+- Centralized application configuration.
+- Environment-based configuration using Pydantic Settings.
+- Strict Pydantic response validation.
+- Root welcome endpoint.
+- Application health-check endpoint.
+- Cross-Origin Resource Sharing (CORS) middleware.
+- Explicit development origin allowlist.
+- Interactive Swagger UI documentation.
+- Custom ReDoc documentation endpoint.
+- Machine-readable OpenAPI specification.
+- Pinned ReDoc JavaScript for browser compatibility.
+- Modular backend directory structure.
+- Isolated Python virtual environment.
+- Version-pinned direct Python dependencies.
+- Resolved dependency snapshot (31 pinned packages).
+- Hardened configuration and CORS validation.
+- Configuration assignment validation.
+- Rejection of noncanonical numeric hostnames and HTML angle brackets in metadata.
+- Automated setup verification (21 checks, including all eight direct dependency imports).
+- Permanent regression suite (177 tests).
+- Dependency auditing, SBOM and coverage evidence.
+
+### Planned Features
+
+- Versioned business API routes.
+- Authentication and authorization.
+- Database integration.
+- Compliance assessment endpoints.
+- NIST CSF 2.0 ontology integration.
+- Cloud ingestion integration.
+- Risk quantification integration.
+- Structured logging and error handling.
+
+## Technology Stack
+
+| Technology | Version | Purpose |
+|---|---|---|
+| Python | 3.11.9 | Verified development runtime |
+| FastAPI | 0.168.3 | REST API framework |
+| Starlette | 1.11.0 | ASGI framework and middleware |
+| Uvicorn | 0.30.6 | ASGI server |
+| Pydantic | 2.9.2 | Data validation |
+| Pydantic Settings | 2.5.2 | Application configuration |
+| Pytest | 9.2.0 | Automated testing |
+| HTTPX | 0.27.2 | HTTP client and API testing |
+| Setuptools | 84.2.1 | Environment tooling |
+| pip | 26.3.1 | Package installation |
+| ReDoc | 2.1.5 | Browser-based API documentation |
+
+ReDoc is loaded as an external JavaScript asset rather than
+an installed Python package.
+
+## Project Structure
+
+```text
+backend/
+├── README.md
+├── requirements.txt
+├── requirements.lock.txt
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   └── config.py
+│   └── models/
+│       ├── __init__.py
+│       └── schemas.py
+├── scripts/
+│   └── verify_setup.py
+└── tests/
+    └── test_day1_setup.py
+```
+
+The local `.venv/` directory is excluded from version control.
+The scripts and tests directories contain the Day 1 verification utilities.
+
+### Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| `app/main.py` | Application initialization, middleware, routes, and documentation |
+| `app/core/config.py` | Centralized application configuration |
+| `app/models/schemas.py` | Pydantic response schemas |
+| `scripts/verify_setup.py` | Automated setup verification |
+| `tests/test_day1_setup.py` | Automated backend tests |
+| `requirements.txt` | Version-pinned direct Python dependencies |
+| `requirements.lock.txt` | Resolved dependency version snapshot |
+
+## Prerequisites
+
+- Python 3.11 with virtual environment support.
+- Git.
+- Internet access for dependency installation.
+- A modern web browser for interactive API documentation.
+
+Development has been verified using Python 3.11.9 on Kali Linux.
+
+## Local Development Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/NSxSharpyy/GovernX.git
+cd GovernX
+git switch backend-api
+cd backend
+```
+
+The backend files will be available to other contributors
+after the approved development changes are pushed.
+
+### 2. Create a Virtual Environment
+
+Linux or macOS:
+
+```bash
+python3.11 -m venv .venv
+```
+
+Windows:
+
+```powershell
+py -3.11 -m venv .venv
+```
+
+### 3. Activate the Virtual Environment
+
+Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
+
+```bash
+python -m pip install pip==26.3.1
+python -m pip install --only-binary=:all: -r requirements.txt -r requirements.lock.txt
+```
+
+The lock contains 31 pinned packages; with pip, the verified environment contains 32 packages. It was resolved on Kali Linux x86-64 with Python 3.11.9. Other platforms require separately validated resolution. Version pins do not provide package artifact hash verification.
+
+### 5. Verify Dependencies
+
+```bash
+python -m pip check
+```
+
+Expected result:
+
+```text
+No broken requirements found.
+```
+
+Dependency consistency does not guarantee the absence
+of known security vulnerabilities.
+
+## Running the Backend
+
+From the `backend/` directory, with the virtual
+environment active:
+
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+The development server will be available at:
+
+http://127.0.0.1:8000
+
+Keep the server running while testing API endpoints
+and browser-based documentation.
+
+Press `Ctrl+C` to stop the server gracefully.
+
+The loopback binding restricts direct network access
+to the machine running the application.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend welcome endpoint |
+| GET | `/health` | Application health check |
+| GET | `/docs` | Interactive Swagger UI documentation |
+| GET | `/redoc` | Custom ReDoc documentation |
+| GET | `/openapi.json` | OpenAPI JSON specification |
+
+### Root Endpoint
+
+Request:
+
+```bash
+curl http://127.0.0.1:8000/
+```
+
+Expected response:
+
+```json
+{
+  "message": "Welcome to the GovernX Backend API"
+}
+```
+
+### Health Endpoint
+
+Request:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "app_name": "GovernX Backend API",
+  "version": "0.1.0"
+}
+```
+
+The health endpoint currently verifies application
+responsiveness. It does not verify database connectivity,
+external service availability, or production readiness.
+
+### Health Response Contract
+
+| Field | Type | Validation |
+|---|---|---|
+| `status` | String | Must equal `ok` |
+| `app_name` | String | Required and non-empty |
+| `version` | String | Required and non-empty |
+
+Additional response fields are forbidden by the
+HealthResponse schema.
+
+## Application Configuration
+
+Application settings are managed in:
+
+```text
+app/core/config.py
+```
+
+| Setting | Default Value | Description |
+|---|---|---|
+| `APP_NAME` | GovernX Backend API | Application title |
+| `APP_VERSION` | 0.1.0 | Application version |
+| `API_PREFIX` | /api/v1 | Reserved prefix for future business routes |
+| `CORS_ORIGINS` | Local development origins | Permitted browser origins |
+
+The application supports environment variables and an optional `.env` file at the absolute backend directory path, independent of the working directory. For the documented sources, precedence is constructor arguments, environment variables, `.env`, then defaults. Invalid configuration prevents application initialization.
+
+Example development configuration:
+
+```dotenv
+APP_NAME="GovernX Backend API"
+APP_VERSION=0.1.0
+API_PREFIX=/api/v1
+CORS_ORIGINS=["http://localhost:3000","http://localhost:5173","http://127.0.0.1:3000","http://127.0.0.1:5173"]
+```
+
+The `API_PREFIX` setting is reserved for future business
+routes and is not applied to the current root and
+health endpoints.
+
+The `.env` file must not be committed to version control.
+
+## CORS Configuration
+
+The following development frontend origins are
+permitted by default:
+
+- `http://localhost:3000`
+- `http://localhost:5173`
+- `http://127.0.0.1:3000`
+- `http://127.0.0.1:5173`
+
+The current development policy permits credentialed
+requests from approved origins and allows supported
+standard HTTP methods and requested headers.
+
+CORS is a browser-enforced cross-origin policy.
+It is not a replacement for authentication,
+authorization, CSRF protection, or network access controls.
+
+### Configuration Validation
+
+The validator rejects wildcard, null and empty origins; non-HTTP(S) schemes; credentials; paths, queries and fragments; invalid ports; malformed, non-ASCII or excessively long hostnames; duplicates; and non-canonical representations covered by the validator. Supported IPv4 and IPv6 origins are accepted. An empty allowlist grants no CORS permissions but does not block direct HTTP requests.
+
+Application metadata must be non-empty, without surrounding whitespace, control characters or HTML angle brackets. API prefixes must contain valid slash-separated segments without a trailing slash.
+
+The validator also rejects noncanonical numeric hostname endings, including hexadecimal IPv4 representations covered by the regression suite.
+
+Assignment validation is enabled for configuration fields. Invalid attribute reassignment is rejected without replacing the previous valid value.
+
+**Known limitation (GOVX-REV-008):** In-place mutation of the `CORS_ORIGINS` list can bypass assignment validation. Treat application settings as read-only after initialization. Full configuration immutability is deferred.
+
+Production CORS permissions and configuration validation must be reviewed before deployment.
+
+## API Documentation
+
+The following documentation interfaces are available
+while the development server is running:
+
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+- OpenAPI specification: http://127.0.0.1:8000/openapi.json
+
+The OpenAPI specification provides a machine-readable
+contract for frontend and service integration.
+
+Swagger UI and ReDoc depend on external browser assets
+by default and may require internet connectivity.
+
+### ReDoc Compatibility Configuration
+
+The application implements a custom ReDoc endpoint
+using a fixed JavaScript version.
+
+```text
+https://cdn.jsdelivr.net/npm/redoc@2.1.5/bundles/redoc.standalone.js
+```
+
+The default ReDoc endpoint is disabled and replaced
+with a custom `/redoc` route.
+
+The custom route is excluded from the OpenAPI business
+route specification. External Google Fonts are disabled
+to reduce unnecessary browser requests.
+
+The pinned JavaScript version resolves the observed
+browser compatibility issue. Its security status
+requires review before production deployment.
+
+## Manual Verification
+
+### Verify Application Compilation
+
+```bash
+python -m compileall -q app scripts tests
+```
+
+### Verify Application Import
+
+```bash
+python -c "from app.main import app; print(app.title)"
+```
+
+### Verify OpenAPI Generation
+
+```bash
+python -c "from app.main import app; print(app.openapi()['info'])"
+```
+
+### Verify an Allowed CORS Origin
+
+```bash
+curl -i \
+  -H "Origin: http://localhost:5173" \
+  http://127.0.0.1:8000/health
+```
+
+The response should contain:
+
+```text
+access-control-allow-origin: http://localhost:5173
+```
+
+### Verify a Disallowed CORS Origin
+
+```bash
+curl -i \
+  -H "Origin: https://untrusted.example" \
+  http://127.0.0.1:8000/health
+```
+
+The response should not contain an
+`Access-Control-Allow-Origin` header.
+
+### Verify an Invalid Endpoint
+
+```bash
+curl -i http://127.0.0.1:8000/nonexistent
+```
+
+Expected HTTP status: `404 Not Found`.
+
+### Verify ReDoc JavaScript Configuration
+
+```bash
+curl -fsS http://127.0.0.1:8000/redoc | grep '<script'
+```
+
+The JavaScript URL should reference `redoc@2.1.5`
+rather than `redoc@next`.
+
+## Testing
+
+Run the permanent regression suite and setup verifier from the backend directory with the virtual environment active:
+
+```bash
+python -m pytest -q
+python scripts/verify_setup.py
+```
+
+Expected baseline: 177 passed, 1 warning; 21/21 setup checks passed.
+
+The regression suite and development verification cover:
+
+- Application initialization.
+- Root and health endpoint responses.
+- Invalid endpoint handling.
+- Unsupported HTTP method handling.
+- Pydantic schema validation.
+- Allowed and disallowed CORS origins.
+- CORS preflight requests.
+- OpenAPI metadata and response contracts.
+- Swagger UI browser rendering.
+- ReDoc browser rendering.
+- Post-remediation regression checks.
+- Noncanonical numeric hostname rejection.
+- HTML metadata rejection.
+- Configuration assignment validation.
+- Unsafe metadata startup rejection.
+- Complete direct dependency import verification.
+
+### Verified Development Results
+
+| Verification | Result |
+|---|---|
+| Negative Pydantic schema checks | 7/7 passed |
+| Consolidated CORS checks | 16/16 passed |
+| Live CORS checks | 4/4 passed |
+| OpenAPI documentation checks | 8/8 passed |
+| ReDoc compatibility regression | 13/13 passed |
+| ReDoc browser verification | 6/6 passed |
+
+These results were obtained through preliminary
+development verification commands and browser checks.
+
+### Final Automated Verification Results
+
+| Verification | Result |
+|---|---|
+| Permanent regression tests | 177/177 passed |
+| Additional final-review regression tests | 33/33 passed |
+| Direct dependency imports | 8/8 passed |
+| Automated setup verification | 21/21 passed |
+| Application statements covered | 116/116 |
+| Application branches covered | 44/44 |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Combined application coverage | 100% |
+| Missing statements and branches | 0 |
+| Broken dependency requirements | 0 |
+
+Coverage.py 7.18.0 was run with branch measurement and `app/` as its source scope, using tooling isolated from the application environment. This does not establish exhaustive input coverage or absence of security defects.
+
+The earlier 144-test baseline covered 113 statements and 42 branches. Final source-review hardening added 33 permanent regression cases while maintaining 100% measured application coverage.
+
+### Final Live API Verification
+
+The live verification below was completed before the final configuration hardening. Subsequent automated regression and setup verification passed.
+
+| Verification | Result |
+|---|---|
+| Live HTTP checks | 18/18 passed |
+| Live CORS checks | 11/11 passed |
+| Swagger browser checks (developer-confirmed) | 8/8 passed |
+| ReDoc browser checks (developer-confirmed) | 8/8 passed |
+| Live API contract checks | 20/20 passed |
+| Live evidence integrity | 7/7 verified |
+
+### Known Testing Limitation
+
+`GOVX-DEP-005`: Starlette TestClient emits a deprecation warning with HTTPX 0.27.2. All 177 tests pass; the warning is not suppressed. Migration is deferred pending compatibility and security review.
+
+## Troubleshooting
+
+### Address Already in Use
+
+If Uvicorn reports that port 8000 is already in use,
+check for an existing listening process:
+
+```bash
+ss -ltnp 'sport = :8000'
+```
+
+Stop the existing development server gracefully
+before starting another instance.
+
+### Documentation Unable to Connect
+
+Ensure Uvicorn is running before opening Swagger UI
+or ReDoc.
+
+When using a virtual machine, localhost refers to
+the machine where the browser is running.
+
+### ReDoc Blank White Screen
+
+Issue reference: `GOVX-D1-001`
+
+The default FastAPI ReDoc integration loaded the
+moving `redoc@next` JavaScript release tag.
+
+The observed release candidate contained module-specific
+`import.meta` syntax that failed when executed as
+a regular browser script.
+
+The issue was resolved by implementing a custom
+ReDoc endpoint with a pinned JavaScript version.
+
+Post-remediation automated regression checks and
+manual browser verification passed.
+
+If a blank page occurs again, inspect the browser
+developer console and verify CDN connectivity.
+
+## Dependency Security Audit
+
+The Python environment was audited using pip-audit 2.10.1 on 2026-12-18 UTC.
+
+| Metric | Initial | Final |
+|---|---:|---:|
+| Installed packages | 28 | 32 |
+| Packages with reported vulnerabilities | 3 | 0 |
+| Raw vulnerability records | 25 | 0 |
+| Distinct package-advisory records | 13 | 0 |
+| Skipped packages | 0 | 0 |
+| Broken requirements | 0 | 0 |
+| Audit exit code | 1 | 0 |
+
+Initial findings affected Starlette, Setuptools and Pytest. FastAPI and affected dependencies were upgraded in an isolated candidate environment before applying the verified versions. All 32 final package names and versions matched the audited inventory.
+
+### Security Evidence
+
+Local evidence retained outside Git includes audit text and JSON, CycloneDX JSON SBOM, package inventory, JUnit XML regression reports, JSON/HTML/text coverage reports and SHA-256 manifests. All eight final security evidence hashes were verified. The original environment and baseline evidence were preserved for recovery. Hashes detect changes relative to the manifest; they are not digital signatures.
+
+### Final Source-Review Evidence
+
+The final hardening evidence is retained locally outside Git under `~/governx-day1-audit/final-review-hardening/`.
+
+| Evidence | Purpose |
+|---|---|
+| `backup.sha256` | Pre-hardening backup integrity |
+| `config-hardened.sha256` | Hardened configuration integrity |
+| `verifier-hardened.sha256` | Updated verifier integrity |
+| `tests-hardened.sha256` | Expanded test suite integrity |
+| `regression-targeted.xml` | 33 targeted regression cases |
+| `regression-expanded.xml` | Complete 177-test regression suite |
+| `regression-coverage-hardened.xml` | Coverage-run regression results |
+| `coverage-hardened.json` | Machine-readable coverage results |
+| `coverage-hardened.txt` | Text coverage report |
+| `coverage-html/index.html` | Interactive coverage report |
+| `coverage-evidence.sha256` | Five selected coverage evidence hashes |
+
+All four pre-hardening backup hashes and five selected coverage evidence hashes were verified. Historical dependency audit and live API evidence are preserved separately.
+
+### Audit Scope and Limitations
+
+No known vulnerabilities were reported in the 32 audited Python packages at scan time. This is a point-in-time result, not a security guarantee. The audit excludes the OS, interpreter, external browser assets, infrastructure and application-specific weaknesses. The SBOM JSON and CycloneDX format identifier were checked, but full schema validation was not performed.
+
+## Security Considerations
+
+- Keep the development server bound to localhost
+  unless remote access is explicitly required.
+- Never commit credentials, tokens, API keys,
+  or `.env` files.
+- Maintain explicit CORS origin allowlists.
+- Review Python and browser asset vulnerabilities.
+- Validate application configuration before deployment.
+- Treat initialized application settings as read-only.
+- Review and restrict development CORS methods and headers before production.
+- Review custom ReDoc GET-only behavior and reverse-proxy path handling before deployment.
+- Review external CDN dependencies and asset integrity.
+- Review documentation endpoint exposure in production.
+- Implement authentication and authorization before
+  exposing protected business endpoints.
+- Do not treat the health endpoint as a complete
+  production readiness check.
+
+This scaffold is intended for local development
+and is not yet production-ready.
+
+## Development Workflow
+
+1. Work on the assigned `backend-api` branch.
+2. Implement changes locally.
+3. Verify syntax and dependency consistency.
+4. Run relevant automated and manual tests.
+5. Review security implications and documentation. Re-audit dependencies when versions change.
+6. Inspect Git changes before staging.
+7. Commit and push only after milestone verification
+   and approval.
+
+## Component Ownership
+
+**Member 3 - Backend and API Integration Developer**
+
+Responsibilities include backend application development,
+API design, request and response validation, middleware
+configuration, service integration, API documentation,
+and backend testing.
+
+## Project Repository
+
+https://github.com/NSxSharpyy/GovernX
+
+This backend component is maintained as part of
+the collaborative GovernX project.
