@@ -1,0 +1,34 @@
+# GovernX Backend - local database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# SQLite database files
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Test coverage artifacts
+.coverage
+htmlcov/
+coverage.xml

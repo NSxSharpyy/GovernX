@@ -153,6 +153,10 @@ class Settings(BaseSettings):
     APP_VERSION: str = "0.1.0"
     API_PREFIX: str = "/api/v1"
 
+    DATABASE_URL: str = (
+        f"sqlite:///{BACKEND_ROOT / 'governx.db'}"
+    )
+
     CORS_ORIGINS: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:3000",

@@ -1,18 +1,23 @@
-# GovernX Day 1 - Candidate dependency snapshot
-# Generated from successful pip dry-run resolution
+# GovernX Day 2 - Pinned dependency snapshot
+# Generated from the verified Python 3.11 environment
+# Includes database ORM and migration dependencies
 
+alembic==1.13.3
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
 certifi==2026.11.20
 click==8.5.1
 fastapi==0.168.3
+greenlet==3.5.6
 h11==0.16.0
 httpcore==1.0.9
 httptools==0.9.0
 httpx==0.27.2
 idna==3.22
 iniconfig==2.3.1
+Mako==1.4.3
+MarkupSafe==3.0.4
 opentelemetry-api==1.46.2
 packaging==26.4
 pluggy==1.7.0
@@ -25,6 +30,7 @@ python-dotenv==1.2.4
 PyYAML==6.0.5
 setuptools==84.2.1
 sniffio==1.3.1
+SQLAlchemy==2.0.35
 starlette==1.11.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
