@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.0.1",
   "scan_id": "550e8400-e29b-41d4-a716-446655440000",
   "timestamp": "2026-12-18T14:30:00Z",
   "organization_id": "org-fintech-alpha",
@@ -18,15 +18,27 @@
       }
     },
     {
-      "check_id": "AWS_S3_PUBLIC_ACCESS_BLOCK",
+      "check_id": "AWS_S3_ACCOUNT_PUBLIC_ACCESS_BLOCK",
       "provider": "aws",
       "service": "S3",
-      "resource_id": "arn:aws:s3:::prod-customer-kyc-docs",
+      "resource_id": "arn:aws:s3:us-east-1:123456789012:account/public-access-block",
       "status": "PASS",
       "raw_severity": "HIGH",
       "evidence": {
         "block_public_acls": true,
         "block_public_policy": true
+      }
+    },
+    {
+      "check_id": "AWS_GUARDDUTY_DETECTOR_ENABLED",
+      "provider": "aws",
+      "service": "GuardDuty",
+      "resource_id": "arn:aws:guardduty:us-east-1:123456789012:account/detector-status",
+      "status": "ERROR",
+      "raw_severity": "HIGH",
+      "error_detail": {
+        "code": "AccessDeniedException",
+        "message": "User is not authorized to perform: guardduty:ListDetectors"
       }
     }
   ]

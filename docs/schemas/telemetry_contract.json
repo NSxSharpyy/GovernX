@@ -1,8 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "GovernX Telemetry Ingestion Contract v1",
+  "title": "GovernX Telemetry Ingestion Contract v1.0.1",
   "description": "Standardized telemetry payload sent from cloud/endpoint collectors (Member 1) to GovernX Mapping Engine (Member 2 & 3).",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "schema_version",
     "scan_id",
@@ -14,7 +15,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "1.0.0"
+      "const": "1.0.1"
     },
     "scan_id": {
       "type": "string",
@@ -24,7 +25,8 @@
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "ISO 8601 UTC timestamp of the check execution"
+      "pattern": "Z$",
+      "description": "Strict ISO 8601 UTC timestamp with Z suffix"
     },
     "organization_id": {
       "type": "string",
@@ -41,9 +43,10 @@
     },
     "findings": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "check_id",
           "provider",
@@ -74,7 +77,7 @@
           },
           "resource_id": {
             "type": "string",
-            "description": "ARN or unique identifier of the audited asset"
+            "description": "Standard ARN or synthetic URI (arn:<provider>:<service>:<region>:<account_id>:account/<config_name>)"
           },
           "status": {
             "type": "string",
@@ -82,6 +85,7 @@
               "PASS",
               "FAIL",
               "WARNING",
+              "ERROR",
               "NOT_APPLICABLE"
             ]
           },
@@ -94,6 +98,22 @@
               "LOW",
               "INFO"
             ]
+          },
+          "error_detail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           },
           "evidence": {
             "type": "object",
