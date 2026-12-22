@@ -1,0 +1,86 @@
+[
+  {
+    "code": "GV.OC-01",
+    "function": "Govern",
+    "category": "Organizational Context",
+    "description": "Understand the organizational mission and use it to inform cybersecurity risk management.",
+    "target_tier": 3
+  },
+  {
+    "code": "GV.RM-01",
+    "function": "Govern",
+    "category": "Risk Management Strategy",
+    "description": "Establish cybersecurity risk management objectives and obtain agreement from organizational stakeholders.",
+    "target_tier": 3
+  },
+  {
+    "code": "ID.AM-01",
+    "function": "Identify",
+    "category": "Asset Management",
+    "description": "Maintain inventories of hardware managed by the organization.",
+    "target_tier": 3
+  },
+  {
+    "code": "ID.RA-01",
+    "function": "Identify",
+    "category": "Risk Assessment",
+    "description": "Identify, validate, and record vulnerabilities affecting organizational assets.",
+    "target_tier": 3
+  },
+  {
+    "code": "PR.AA-01",
+    "function": "Protect",
+    "category": "Identity Management, Authentication, and Access Control",
+    "description": "Manage identities and credentials for authorized users, services, and hardware.",
+    "target_tier": 4
+  },
+  {
+    "code": "PR.AA-05",
+    "function": "Protect",
+    "category": "Identity Management, Authentication, and Access Control",
+    "description": "Define, enforce, manage, and review access permissions using least privilege and separation of duties.",
+    "target_tier": 4
+  },
+  {
+    "code": "DE.CM-01",
+    "function": "Detect",
+    "category": "Continuous Monitoring",
+    "description": "Monitor networks and network services to identify potentially adverse cybersecurity events.",
+    "target_tier": 3
+  },
+  {
+    "code": "DE.CM-03",
+    "function": "Detect",
+    "category": "Continuous Monitoring",
+    "description": "Monitor personnel activity and technology usage to identify potentially adverse events.",
+    "target_tier": 3
+  },
+  {
+    "code": "RS.AN-03",
+    "function": "Respond",
+    "category": "Incident Analysis",
+    "description": "Investigate incidents to determine what occurred and identify their root causes.",
+    "target_tier": 3
+  },
+  {
+    "code": "RS.MI-01",
+    "function": "Respond",
+    "category": "Incident Mitigation",
+    "description": "Contain cybersecurity incidents to limit their spread and potential impact.",
+    "target_tier": 4
+  },
+  {
+    "code": "RC.RP-01",
+    "function": "Recover",
+    "category": "Incident Recovery Plan Execution",
+    "description": "Execute the recovery portion of the incident response plan when recovery is initiated.",
+    "target_tier": 3
+  },
+  {
+    "code": "RC.RP-02",
+    "function": "Recover",
+    "category": "Incident Recovery Plan Execution",
+    "description": "Select, prioritize, scope, and perform recovery actions following a cybersecurity incident.",
+    "target_tier": 3
+  }
+]

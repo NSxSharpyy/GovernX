@@ -16,7 +16,7 @@ and security controls.
 
 ## Development Status
 
-**Current milestone:** Day 2 - Database Schema and ORM Foundation
+**Current milestone:** Day 3 - NIST Matrix Validation and Database Seeding
 
 **Application version:** 0.1.0
 
@@ -44,7 +44,7 @@ and security controls.
 - Configuration assignment validation.
 - Rejection of noncanonical numeric hostnames and HTML angle brackets in metadata.
 - Automated setup verification (21 checks, including all eight direct dependency imports).
-- Permanent regression suite (267 tests).
+- Permanent regression suite (368 tests).
 - Dependency auditing, SBOM and coverage evidence.
 
 ### Day 2 Database Features
@@ -65,12 +65,38 @@ and security controls.
 - Local database exclusion from Git.
 - Dedicated database architecture documentation.
 
+### Day 3 Matrix Seeding Features
+
+- Versioned NIST matrix JSON data contract.
+- Temporary 12-record development matrix.
+- Coverage of all six NIST CSF 2.0 functions.
+- Strict JSON structure and field validation.
+- Duplicate JSON key and subcategory code rejection.
+- Function and subcategory prefix consistency validation.
+- Target tier and database column length validation.
+- Complete input validation before database access.
+- Transactional database seeding.
+- Idempotent insertion and update by unique subcategory code.
+- Preservation of existing primary keys.
+- Preservation of records absent from subsequent imports.
+- Transaction rollback and session cleanup.
+- Command-line validation-only mode.
+- Custom matrix file support.
+- Bounded JSON input reading with a 5 MiB maximum file size.
+- Maximum description length of 4096 characters.
+- Strict UTF-8 validation and unsafe text rejection.
+- Duplicate JSON key and non-standard numeric constant rejection.
+- Controlled file access and JSON parsing error handling.
+- Mixed insertion and update transaction rollback testing.
+- Isolated automated database testing.
+- 101 additional permanent automated test cases.
+
 ### Planned Features
 
 - Versioned business API routes.
 - Authentication and authorization.
 - Database-backed business API endpoints.
-- NIST CSF 2.0 reference-data seeding.
+- Integration of the final Member 2 NIST CSF 2.0 matrix.
 - Asset and scan ingestion workflows.
 - PostgreSQL compatibility verification.
 - Compliance assessment endpoints.
@@ -130,15 +156,20 @@ backend/
 │       ├── __init__.py
 │       ├── models.py
 │       └── schemas.py
+├── data/
+│   └── nist_matrix.json
 ├── docs/
-│   └── database-schema.md
+│   ├── database-schema.md
+│   └── nist-matrix-contract.md
 ├── scripts/
+│   ├── seed_nist_matrix.py
 │   └── verify_setup.py
 └── tests/
     ├── test_day1_setup.py
     ├── test_day2_models.py
     ├── test_day2_migrations.py
-    └── test_day2_session.py
+    ├── test_day2_session.py
+    └── test_day3_seeding.py
 ```
 
 The local `.venv/` directory is excluded from version control.
@@ -163,6 +194,10 @@ from version control.
 | `alembic/env.py` | Migration execution environment |
 | `alembic/versions/` | Version-controlled schema migrations |
 | `docs/database-schema.md` | Database architecture documentation |
+| `docs/nist-matrix-contract.md` | NIST matrix integration contract |
+| `data/nist_matrix.json` | Temporary development reference dataset |
+| `scripts/seed_nist_matrix.py` | Matrix validation and transactional database seeding |
+| `tests/test_day3_seeding.py` | Matrix validation, seeding and transaction tests |
 | `tests/test_day2_models.py` | ORM and constraint tests |
 | `tests/test_day2_migrations.py` | Migration lifecycle tests |
 | `tests/test_day2_session.py` | Session management tests |
@@ -269,11 +304,87 @@ The default SQLite database is created at
 The database contains five application tables and
 one internal Alembic version table.
 
-Reference-data seeding is outside Day 2 scope.
+Day 2 established the database schema.
+Day 3 introduces reference-data validation and seeding.
+
+Database migrations and reference-data seeding are
+separate operations.
 
 For database configuration, table definitions,
 relationships and migration safety instructions, see
 [Database Architecture](docs/database-schema.md).
+
+### 7. Validate and Seed the NIST Matrix
+
+From the backend directory, with the virtual
+environment active:
+
+```bash
+python -m scripts.seed_nist_matrix --validate-only
+```
+
+The bundled development matrix contains 12 records.
+
+Validation-only mode does not write to the database.
+
+Before seeding, verify the configured database
+destination and back up persistent data.
+
+```bash
+python -m scripts.seed_nist_matrix
+```
+
+Expected result for an empty NIST reference table:
+
+```text
+Inserted: 12
+Updated: 0
+Total processed: 12
+Result: SUCCESS
+```
+
+Run the same command again to verify idempotency:
+
+```bash
+python -m scripts.seed_nist_matrix
+```
+
+Expected result when the same 12 codes already exist:
+
+```text
+Inserted: 0
+Updated: 12
+Total processed: 12
+Result: SUCCESS
+```
+
+The updated counter represents existing records
+processed, including records whose values are unchanged.
+
+To validate a custom matrix:
+
+```bash
+python -m scripts.seed_nist_matrix path/to/matrix.json --validate-only
+```
+
+To import a reviewed custom matrix:
+
+```bash
+python -m scripts.seed_nist_matrix path/to/matrix.json
+```
+
+The seeder validates the complete input before opening
+a database session. Successful imports are committed
+as a single transaction.
+
+Invalid input is rejected before database access.
+Database transaction failures trigger rollback.
+
+The bundled dataset is illustrative development data,
+not an authoritative or complete NIST catalog.
+
+See [NIST Matrix Data Contract](docs/nist-matrix-contract.md)
+for the required fields and integration rules.
 
 ## Running the Backend
 
@@ -593,7 +704,7 @@ python -m pytest -q
 python scripts/verify_setup.py
 ```
 
-Expected complete regression baseline: 267 passed,
+Expected complete regression baseline: 368 passed,
 1 existing deprecation warning.
 
 The historical Day 1 setup verifier baseline is
@@ -707,9 +818,106 @@ Migration tests use temporary file-based databases.
 The historical Day 1 coverage results do not
 establish Day 2 code coverage.
 
+### Day 3 Automated Verification Results
+
+| Test suite | Passing tests |
+|---|---:|
+| Existing Day 1 and Day 2 regression tests | 267 |
+| Day 3 matrix validation and seeding | 101 |
+| Complete regression suite | 368 |
+
+Run Day 3 tests independently:
+
+```bash
+python -m pytest tests/test_day3_seeding.py -q
+```
+
+Run transaction and session safety tests:
+
+```bash
+python -m pytest tests/test_day3_seeding.py -v -k "rollback or rolls_back or session_closed or never_opens"
+```
+
+| Matrix and database verification | Result |
+|---|---|
+| Mock matrix validation | Passed |
+| Development matrix records | 12 |
+| NIST function coverage | 6/6 |
+| Records per function | 2 |
+| First import insertions | 12 |
+| Repeated import insertions | 0 |
+| Repeated import existing records processed | 12 |
+| Duplicate codes | 0 |
+| Database field mismatches | 0 |
+| Primary key preservation | Passed |
+| Invalid input rejected before database access | Passed |
+| Transaction rollback of tested insertion failure | Passed |
+| Session cleanup | Passed |
+| SQLite integrity | Passed |
+| Foreign key violations | 0 |
+| Persistent NIST records protected during tests | Passed |
+
+Day 3 tests use isolated databases for database
+mutation scenarios. The persistent development
+database is not the test database.
+
+Passing tests do not establish exhaustive security
+coverage or production readiness.
+
+### Day 3 Security Hardening and Coverage
+
+The Day 3 source review introduced 21 additional permanent
+security and transaction regression tests.
+
+| Verification | Baseline | Hardened |
+| --- | ---: | ---: |
+| Day 3 automated tests | 80 | 101 |
+| Complete regression suite | 347 | 368 |
+| Statement coverage | 97.93% | 99.42% |
+| Branch coverage | 97.83% | 98.21% |
+| Combined coverage | 97.91% | 99.12% |
+
+Coverage.py 7.18.0 measured the matrix seeder with branch
+coverage enabled.
+
+The hardened seeder covered 170 of 171 executable statements
+and 55 of 56 branches.
+
+The remaining CLI entry point was separately verified using
+direct module execution with the validate-only option.
+Automated coverage remains 99.12%.
+
+The complete regression suite passed with one existing
+Starlette TestClient deprecation warning.
+
+### Day 3 Security Audit
+
+| Verification | Result |
+| --- | --- |
+| Dependency audit tool | pip-audit 2.10.1 |
+| Python packages audited | 37 |
+| Known vulnerabilities reported | 0 |
+| Skipped dependencies | 0 |
+| Broken requirements | 0 |
+| Gitleaks release files scanned | 5 |
+| Reported secrets | 0 |
+| Gitleaks exit code | 0 |
+
+These results describe the scope and time of the recorded
+audits and are not guarantees of complete security.
+
+Secret scanning covers the five Day 3 release files and excludes repository history.
+
+Local verification evidence is retained outside Git under:
+
+`~/GovernX-backups/day03/final-review/`
+
+The audit tools were reused from isolated tooling directories
+without adding application dependencies.
+
 ### Known Testing Limitation
 
-`GOVX-DEP-005`: Starlette TestClient emits a deprecation warning with HTTPX 0.27.2. All 267 tests pass; the warning is not suppressed. Migration is deferred pending compatibility and security review.
+`GOVX-DEP-005`: Starlette TestClient emits a deprecation warning with HTTPX 0.27.2. All 368 tests pass; the warning is not suppressed. Migration is deferred pending compatibility and security review.
 
 ## Troubleshooting
 
@@ -835,6 +1043,57 @@ Dependency artifact hash verification remains pending.
 - Database-backed API routes are not implemented yet.
 - The health endpoint does not check database readiness.
 - Day 2 code coverage has not been measured.
+
+## Day 3 Integration Handoff
+
+Member 2 provides the final NIST CSF 2.0 matrix.
+Member 3 maintains the validation and database
+integration workflow.
+
+The incoming matrix must follow the documented
+five-field JSON contract:
+
+- code
+- function
+- category
+- description
+- target_tier
+
+The final dataset must be reviewed against the
+authoritative NIST CSF 2.0 catalog before importing.
+
+The validator checks structural code validity, not
+membership in the official NIST catalog.
+
+The target_tier field is a GovernX-specific
+application requirement. It does not represent
+an official NIST tier assigned to each subcategory.
+
+The seeder inserts missing codes and updates existing
+codes without deleting unspecified records.
+
+Replacing the temporary matrix with the final matrix
+therefore requires a reviewed reconciliation plan
+for obsolete development records.
+
+## Day 3 Known Limitations
+
+- The bundled 12-record matrix is temporary development data.
+- The final Member 2 matrix has not been integrated.
+- Official NIST catalog membership is not automatically verified.
+- Concurrent seeding has not been tested.
+- The 5 MiB input limit does not bound total runtime memory consumption.
+- PostgreSQL seeding compatibility has not been verified.
+- Mixed transaction rollback is verified using isolated SQLite and a simulated commit failure.
+- Day 3 automated coverage is limited to the matrix seeder.
+- The CLI entry point was verified separately through direct execution.
+- Concurrent seeding and hostile local file replacement are not covered.
+- The existing Starlette TestClient warning remains.
+- The Day 3 dependency audit reported no known vulnerabilities
+  at scan time; this does not guarantee absence of vulnerabilities.
+- Secret scanning was limited to the five Day 3 release files,
+  not the complete repository history.
+- The proposed hardened matrix contract requires Member 2 confirmation.
 
 ## Security Considerations
 
