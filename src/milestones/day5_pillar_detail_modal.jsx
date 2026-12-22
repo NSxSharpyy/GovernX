@@ -1,224 +1,194 @@
-// src/milestones/day5_pillar_detail_modal.jsx
-import React, { useEffect } from "react";
+// src/milestones/day4_nist_pillars_grid.jsx
+import React, { useState } from "react";
+import PillarDetailModal from "./day5_pillar_detail_modal";
 
-const PILLAR_DRILLDOWN_DATA = {
-  GV: {
-    subcategories: [
-      { code: "GV.OC-01", title: "Organizational AI Risk Appetite & Threshold Policy", status: "PASS", latency: "1.2ms" },
-      { code: "GV.RM-03", title: "Dynamic SOC Lockdown Webhook Authorization", status: "PASS", latency: "2.1ms" },
-      { code: "GV.SC-07", title: "Cryptographic SHA-256 & HMAC Model Artifact Locking", status: "PASS", latency: "0.8ms" },
-    ],
-    affectedAssets: [
-      { name: "api-sentinel-policy-engine-prod", region: "ap-south-1 (Mumbai)", type: "Kubernetes Service" },
-      { name: "governx-model-registry-vault", region: "ap-south-1 (Mumbai)", type: "Immutable Artifact Store" },
-    ],
+const NIST_CSF_PILLARS = [
+  {
+    id: "GV",
+    name: "Govern",
+    score: 98,
+    tier: "Tier 4",
+    status: "OPTIMAL",
+    controlsActive: "14 / 14",
+    mappedModule: "Dynamic SOC Threshold API & SHA256 Model Locks",
+    description: "Establishes enterprise AI risk appetite, policy hot-reloading, and cryptographic model governance.",
   },
-  ID: {
-    subcategories: [
-      { code: "ID.AM-01", title: "Automated AI Model & API Route Inventory", status: "PASS", latency: "1.5ms" },
-      { code: "ID.RA-05", title: "Adversarial Hard-Negative Threat Modeling", status: "PASS", latency: "3.4ms" },
-      { code: "ID.IM-02", title: "Privacy-Safe SHA256 Telemetry Lineage Hashing", status: "PASS", latency: "0.9ms" },
-    ],
-    affectedAssets: [
-      { name: "edge-gateway-api-cluster-01", region: "ap-south-1 (Mumbai)", type: "API Gateway" },
-      { name: "siem-telemetry-collector-stream", region: "ap-south-1 (Mumbai)", type: "Event Pipeline" },
-    ],
+  {
+    id: "ID",
+    name: "Identify",
+    score: 96,
+    tier: "Tier 3",
+    status: "OPTIMAL",
+    controlsActive: "12 / 12",
+    mappedModule: "SIEM Telemetry Lineage & Asset Inventory",
+    description: "Maintains real-time visibility across 42 API routes, model versions, and privacy-safe audit hashes.",
   },
-  PR: {
-    subcategories: [
-      { code: "PR.DS-01", title: "Inbound INT8 Transformer Threat Classification", status: "PASS", latency: "6.4ms" },
-      { code: "PR.AA-03", title: "Canonical De-Leetspeak & Obfuscation Hardening", status: "PASS", latency: "1.1ms" },
-      { code: "PR.PS-04", title: "Non-Root Slim Container Runtime Isolation", status: "PASS", latency: "0.5ms" },
-    ],
-    affectedAssets: [
-      { name: "threat-classifier-onnx-worker-pool", region: "ap-south-1 (Mumbai)", type: "ECS Fargate Cluster" },
-      { name: "edge-waf-proxy-interceptor", region: "ap-south-1 (Mumbai)", type: "Reverse Proxy" },
-    ],
+  {
+    id: "PR",
+    name: "Protect",
+    score: 99,
+    tier: "Tier 4",
+    status: "OPTIMAL",
+    controlsActive: "18 / 18",
+    mappedModule: "INT8 Threat Classifier & Adversarial Hardening",
+    description: "Blocks SQLi, prompt injections, and obfuscated leetspeak payloads prior to upstream LLM execution.",
   },
-  DE: {
-    subcategories: [
-      { code: "DE.CM-06", title: "Real-Time Outbound Toxicity & Harm Guardrail", status: "PASS", latency: "4.8ms" },
-      { code: "DE.AE-02", title: "Canary Token & Cosine Semantic Leak Detection", status: "PASS", latency: "2.3ms" },
-      { code: "DE.CM-09", title: "Sub-15ms P95 Tail Latency SLA Telemetry", status: "PASS", latency: "0.4ms" },
-    ],
-    affectedAssets: [
-      { name: "outbound-guardrail-scanner-v1", region: "ap-south-1 (Mumbai)", type: "Sidecar Container" },
-      { name: "llm-inference-egress-filter", region: "ap-south-1 (Mumbai)", type: "Egress Proxy" },
-    ],
+  {
+    id: "DE",
+    name: "Detect",
+    score: 98,
+    tier: "Tier 4",
+    status: "OPTIMAL",
+    controlsActive: "15 / 15",
+    mappedModule: "Canary Token & Outbound Toxicity Scanner",
+    description: "Continuously inspects inbound requests and outbound responses under a strict <15ms P95 latency SLA.",
   },
-  RS: {
-    subcategories: [
-      { code: "RS.MA-01", title: "Automated HTTP 403 Edge Payload Quarantine", status: "PASS", latency: "0.7ms" },
-      { code: "RS.MI-02", title: "FastText Subword N-Gram Circuit-Breaker Failover", status: "PASS", latency: "0.9ms" },
-      { code: "RS.CO-03", title: "Automated CISO SIEM Webhook Escalation", status: "FAIL", latency: "18.2ms" },
-    ],
-    affectedAssets: [
-      { name: "fasttext-fallback-router-node", region: "ap-south-1 (Mumbai)", type: "Failover Microservice" },
-      { name: "soc-alert-dispatcher-webhook", region: "ap-south-1 (Mumbai)", type: "Notification Queue" },
-    ],
+  {
+    id: "RS",
+    name: "Respond",
+    score: 95,
+    tier: "Tier 3",
+    status: "ACTIVE",
+    controlsActive: "10 / 11",
+    mappedModule: "Edge HTTP 403 Blocker & FastText Fallback",
+    description: "Triggers instant automated containment, step-up challenges, and circuit-breaker failover on spikes.",
   },
-  RC: {
-    subcategories: [
-      { code: "RC.RP-01", title: "Adaptive CPU Throttling Deadline Guard Recovery", status: "PASS", latency: "1.4ms" },
-      { code: "RC.RP-04", title: "Pre-Warmed Cold-Boot Readiness Probe (/readyz)", status: "PASS", latency: "3.1ms" },
-      { code: "RC.CO-02", title: "Multi-Region Replica Failback Synchronization", status: "FAIL", latency: "24.0ms" },
-    ],
-    affectedAssets: [
-      { name: "onnx-autoscale-pod-group-ap1", region: "ap-south-1 (Mumbai)", type: "Kubernetes Deployment" },
-      { name: "dr-standby-replica-ap2", region: "ap-south-2 (Hyderabad)", type: "Standby Cluster" },
-    ],
+  {
+    id: "RC",
+    name: "Recover",
+    score: 92,
+    tier: "Tier 3",
+    status: "REVIEW",
+    controlsActive: "8 / 9",
+    mappedModule: "CPU Throttling Guard & Pre-Warmed Cold-Boot",
+    description: "Restores full primary inference throughput automatically after container throttling or scale-up events.",
   },
-};
+];
 
-export default function PillarDetailModal({ pillar, onClose }) {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+export default function NistPillarsGrid() {
+  const [selectedPillarId, setSelectedPillarId] = useState("PR");
+  const [drawerPillar, setDrawerPillar] = useState(null);
 
-  if (!pillar) return null;
+  const activePillar = NIST_CSF_PILLARS.find((p) => p.id === selectedPillarId) || NIST_CSF_PILLARS[0];
 
-  const details = PILLAR_DRILLDOWN_DATA[pillar.id] || { subcategories: [], affectedAssets: [] };
-  const passCount = details.subcategories.filter((s) => s.status === "PASS").length;
-  const failCount = details.subcategories.filter((s) => s.status === "FAIL").length;
+  const getStatusBadgeStyle = (status) => {
+    if (status === "OPTIMAL") {
+      return "bg-status-safe/15 text-status-safe border-status-safe/30";
+    }
+    if (status === "ACTIVE") {
+      return "bg-sentinel-cyan/15 text-sentinel-cyan border-sentinel-cyan/30";
+    }
+    return "bg-status-warn/15 text-status-warn border-status-warn/30";
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="drawer-pillar-title"
-    >
-      {/* Slide-Over Drawer Panel */}
-      <div
-        className="w-full max-w-xl bg-obsidian-900 border-l border-obsidian-800 h-full overflow-y-auto p-6 flex flex-col justify-between shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <section aria-label="NIST CSF 2.0 Six Core Pillars" className="mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          {/* Drawer Header */}
-          <div className="flex items-start justify-between border-b border-obsidian-800 pb-5">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-sentinel-cyan/15 text-sentinel-cyan border border-sentinel-cyan/40">
-                  NIST CSF 2.0 • {pillar.id}
-                </span>
-                <span className="text-xs font-mono text-slate-400">{pillar.tier}</span>
-              </div>
-              <h2 id="drawer-pillar-title" className="text-xl font-bold text-white mt-2">
-                {pillar.name} Pillar — Control Drill-Down
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">{pillar.description}</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
-            >
-              ESC ✕
-            </button>
-          </div>
-
-          {/* Summary Strip */}
-          <div className="grid grid-cols-3 gap-3 my-5">
-            <div className="bg-obsidian-950 border border-obsidian-800 rounded-lg p-3">
-              <p className="text-[10px] font-mono text-slate-400">COMPLIANCE</p>
-              <p className="text-lg font-bold font-mono text-sentinel-cyan mt-0.5">{pillar.score}%</p>
-            </div>
-            <div className="bg-obsidian-950 border border-obsidian-800 rounded-lg p-3">
-              <p className="text-[10px] font-mono text-slate-400">PASSED CHECKS</p>
-              <p className="text-lg font-bold font-mono text-status-safe mt-0.5">{passCount} PASS</p>
-            </div>
-            <div className="bg-obsidian-950 border border-obsidian-800 rounded-lg p-3">
-              <p className="text-[10px] font-mono text-slate-400">CONTROL GAPS</p>
-              <p className={`text-lg font-bold font-mono mt-0.5 ${failCount > 0 ? "text-status-block" : "text-slate-300"}`}>
-                {failCount} FAIL
-              </p>
-            </div>
-          </div>
-
-          {/* Section 1: NIST Subcategories Pass/Fail */}
-          <div className="mt-6">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">
-              NIST Subcategory Controls ({details.subcategories.length})
-            </h3>
-            <div className="space-y-2.5">
-              {details.subcategories.map((sub) => {
-                const isPass = sub.status === "PASS";
-                return (
-                  <div
-                    key={sub.code}
-                    className="bg-obsidian-950 border border-obsidian-800 rounded-lg p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-sentinel-cyan">
-                          {sub.code}
-                        </span>
-                        <span className="text-[11px] font-mono text-slate-500">
-                          • Eval: {sub.latency}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-200 mt-1">{sub.title}</p>
-                    </div>
-
-                    <span
-                      className={`shrink-0 px-2.5 py-1 rounded text-[11px] font-mono font-bold border ${
-                        isPass
-                          ? "bg-status-safe/15 text-status-safe border-status-safe/30"
-                          : "bg-status-block/15 text-status-block border-status-block/30"
-                      }`}
-                    >
-                      {sub.status}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Section 2: Affected Cloud Assets */}
-          <div className="mt-6">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">
-              Affected Cloud Assets ({details.affectedAssets.length})
-            </h3>
-            <div className="space-y-2.5">
-              {details.affectedAssets.map((asset) => (
-                <div
-                  key={asset.name}
-                  className="bg-obsidian-950 border border-obsidian-800 rounded-lg p-3.5 flex items-center justify-between"
-                >
-                  <div>
-                    <p className="text-xs font-mono font-semibold text-white">{asset.name}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{asset.region}</p>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded text-[11px] font-mono bg-obsidian-900 border border-obsidian-800 text-slate-300">
-                    {asset.type}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Drawer Footer */}
-        <div className="mt-8 pt-4 border-t border-obsidian-800 flex items-center justify-between">
-          <span className="text-[11px] font-mono text-slate-400">
-            Mapped Engine: {pillar.mappedModule}
+          <span className="text-[11px] font-mono uppercase tracking-widest text-sentinel-cyan">
+            Day 4 &amp; Day 5 • NIST CSF 2.0 Framework &amp; Drill-Down
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-sentinel-cyan text-obsidian-950 hover:bg-cyan-400 transition cursor-pointer"
-          >
-            Done
-          </button>
+          <h3 className="text-base font-bold text-white mt-0.5">
+            Six Core Security Pillars
+          </h3>
         </div>
+        <span className="text-xs font-mono text-slate-400">
+          Click any pillar card to open the Subcategory &amp; Cloud Asset Drawer
+        </span>
       </div>
-    </div>
+
+      {/* 6 Interactive Pillar Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {NIST_CSF_PILLARS.map((pillar) => {
+          const isSelected = pillar.id === selectedPillarId;
+          return (
+            <button
+              key={pillar.id}
+              type="button"
+              onClick={() => {
+                setSelectedPillarId(pillar.id);
+                setDrawerPillar(pillar);
+              }}
+              className={`text-left rounded-xl p-5 border transition cursor-pointer ${
+                isSelected
+                  ? "bg-obsidian-900 border-sentinel-cyan ring-1 ring-sentinel-cyan/40"
+                  : "bg-obsidian-900/90 border-obsidian-800 hover:border-slate-600"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-lg bg-obsidian-950 border border-obsidian-800 flex items-center justify-center text-xs font-mono font-bold text-sentinel-cyan">
+                    {pillar.id}
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-bold text-white">{pillar.name}</h4>
+                    <span className="text-[11px] font-mono text-slate-400">{pillar.tier}</span>
+                  </div>
+                </div>
+
+                <span
+                  className={`px-2 py-0.5 rounded text-[10px] font-mono border ${getStatusBadgeStyle(
+                    pillar.status
+                  )}`}
+                >
+                  {pillar.status}
+                </span>
+              </div>
+
+              {/* Score & Progress Bar */}
+              <div className="mt-4">
+                <div className="flex items-center justify-between text-xs font-mono mb-1.5">
+                  <span className="text-slate-400">Compliance Score</span>
+                  <span className="text-white font-bold">{pillar.score}%</span>
+                </div>
+                <div className="w-full h-1.5 bg-obsidian-950 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      pillar.score >= 96
+                        ? "bg-status-safe"
+                        : pillar.score >= 94
+                        ? "bg-sentinel-cyan"
+                        : "bg-status-warn"
+                    }`}
+                    style={{ width: `${pillar.score}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 pt-3 border-t border-obsidian-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>Controls: {pillar.controlsActive}</span>
+                <span className="text-sentinel-cyan">Open Drawer →</span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Selected Pillar Summary Banner */}
+      <div className="mt-4 bg-obsidian-900 border border-obsidian-800 rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-sentinel-cyan/15 text-sentinel-cyan border border-sentinel-cyan/30">
+              {activePillar.id} • {activePillar.name.toUpperCase()}
+            </span>
+            <span className="text-xs font-mono text-slate-400">
+              Mapped Engine: <strong className="text-slate-200">{activePillar.mappedModule}</strong>
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 mt-2">{activePillar.description}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setDrawerPillar(activePillar)}
+          className="shrink-0 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-obsidian-800 hover:bg-slate-700 text-sentinel-cyan border border-sentinel-cyan/30 transition cursor-pointer"
+        >
+          Inspect Subcategories ({activePillar.controlsActive})
+        </button>
+      </div>
+
+      {/* Day 5 Slide-Over Drill-Down Drawer */}
+      <PillarDetailModal pillar={drawerPillar} onClose={() => setDrawerPillar(null)} />
+    </section>
   );
 }
