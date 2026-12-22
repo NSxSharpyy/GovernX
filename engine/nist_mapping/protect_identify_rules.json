@@ -1,0 +1,117 @@
+{
+  "matrix_version": "1.0.0",
+  "scope": [
+    "ID",
+    "PR"
+  ],
+  "rules": [
+    {
+      "check_id": "AWS_EC2_ASSET_TAGGING_COMPLIANCE",
+      "provider": "aws",
+      "service": "EC2",
+      "function_id": "ID",
+      "category_id": "ID.AM",
+      "subcategory_id": "ID.AM-01",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_SOFTWARE_INVENTORY_SSM_MANAGED",
+      "provider": "aws",
+      "service": "SSM",
+      "function_id": "ID",
+      "category_id": "ID.AM",
+      "subcategory_id": "ID.AM-02",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_S3_DATA_CLASSIFICATION_TAGGED",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "ID",
+      "category_id": "ID.AM",
+      "subcategory_id": "ID.AM-07",
+      "default_severity": "LOW"
+    },
+    {
+      "check_id": "AWS_INSPECTOR_VULNERABILITY_SCAN_ENABLED",
+      "provider": "aws",
+      "service": "Inspector",
+      "function_id": "ID",
+      "category_id": "ID.RA",
+      "subcategory_id": "ID.RA-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_IAM_MFA_ENABLED",
+      "provider": "aws",
+      "service": "IAM",
+      "function_id": "PR",
+      "category_id": "PR.AA",
+      "subcategory_id": "PR.AA-01",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_IAM_ACCESS_KEY_ROTATION_90D",
+      "provider": "aws",
+      "service": "IAM",
+      "function_id": "PR",
+      "category_id": "PR.AA",
+      "subcategory_id": "PR.AA-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_IAM_NO_STAR_ADMIN_POLICY",
+      "provider": "aws",
+      "service": "IAM",
+      "function_id": "PR",
+      "category_id": "PR.AA",
+      "subcategory_id": "PR.AA-05",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_S3_ACCOUNT_PUBLIC_ACCESS_BLOCK",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_DEFAULT_KMS_ENCRYPTION",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_RDS_TLS_IN_TRANSIT_ENFORCED",
+      "provider": "aws",
+      "service": "RDS",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-02",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_VPC_SG_NO_UNRESTRICTED_SSH_RDP",
+      "provider": "aws",
+      "service": "VPC",
+      "function_id": "PR",
+      "category_id": "PR.PS",
+      "subcategory_id": "PR.PS-01",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_EBS_DEFAULT_ENCRYPTION_ENABLED",
+      "provider": "aws",
+      "service": "EC2",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "MEDIUM"
+    }
+  ]
+}
