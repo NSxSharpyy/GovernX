@@ -1,0 +1,118 @@
+{
+  "matrix_version": "1.0.0",
+  "scope": [
+    "DE",
+    "RS",
+    "RC"
+  ],
+  "rules": [
+    {
+      "check_id": "AWS_CLOUDTRAIL_MULTI_REGION_ENABLED",
+      "provider": "aws",
+      "service": "CloudTrail",
+      "function_id": "DE",
+      "category_id": "DE.CM",
+      "subcategory_id": "DE.CM-06",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_CLOUDTRAIL_LOG_FILE_VALIDATION",
+      "provider": "aws",
+      "service": "CloudTrail",
+      "function_id": "DE",
+      "category_id": "DE.CM",
+      "subcategory_id": "DE.CM-06",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_VPC_FLOW_LOGS_ENABLED",
+      "provider": "aws",
+      "service": "VPC",
+      "function_id": "DE",
+      "category_id": "DE.CM",
+      "subcategory_id": "DE.CM-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_GUARDDUTY_DETECTOR_ENABLED",
+      "provider": "aws",
+      "service": "GuardDuty",
+      "function_id": "DE",
+      "category_id": "DE.AE",
+      "subcategory_id": "DE.AE-02",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_SECURITYHUB_ENABLED",
+      "provider": "aws",
+      "service": "SecurityHub",
+      "function_id": "DE",
+      "category_id": "DE.AE",
+      "subcategory_id": "DE.AE-03",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_EVENTBRIDGE_INCIDENT_WEBHOOK_CONFIGURED",
+      "provider": "aws",
+      "service": "EventBridge",
+      "function_id": "RS",
+      "category_id": "RS.MA",
+      "subcategory_id": "RS.MA-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_INCIDENT_PAGERDUTY_SLACK_ROUTING",
+      "provider": "saas",
+      "service": "Alerting",
+      "function_id": "RS",
+      "category_id": "RS.CO",
+      "subcategory_id": "RS.CO-02",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_LAMBDA_AUTO_ISOLATE_COMPROMISED_IAM",
+      "provider": "aws",
+      "service": "Lambda",
+      "function_id": "RS",
+      "category_id": "RS.MI",
+      "subcategory_id": "RS.MI-01",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_RDS_AUTOMATED_BACKUPS_ENABLED",
+      "provider": "aws",
+      "service": "RDS",
+      "function_id": "RC",
+      "category_id": "RC.RP",
+      "subcategory_id": "RC.RP-01",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_RDS_MULTI_AZ_FAILOVER_ENABLED",
+      "provider": "aws",
+      "service": "RDS",
+      "function_id": "RC",
+      "category_id": "RC.RP",
+      "subcategory_id": "RC.RP-03",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_VERSIONING_AND_OBJECT_LOCK",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "RC",
+      "category_id": "RC.RP",
+      "subcategory_id": "RC.RP-05",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_BACKUP_VAULT_LOCK_CONFIGURED",
+      "provider": "aws",
+      "service": "Backup",
+      "function_id": "RC",
+      "category_id": "RC.CO",
+      "subcategory_id": "RC.CO-03",
+      "default_severity": "MEDIUM"
+    }
+  ]
+}
