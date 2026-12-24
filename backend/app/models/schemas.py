@@ -3,6 +3,7 @@
 
 import re
 import unicodedata
+from datetime import datetime
 
 from typing import Literal
 
@@ -308,3 +309,52 @@ class IngestResponse(BaseModel):
         description="Successful ingestion status.",
         examples=["ingested"],
     )
+
+
+# ==========================================================
+# Day 5 - Dashboard response schemas
+# ==========================================================
+
+
+class PillarSummary(BaseModel):
+    """Current compliance summary for one NIST function."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    function: str
+    pass_count: int = Field(ge=0)
+    fail_count: int = Field(ge=0)
+    not_applicable_count: int = Field(ge=0)
+    error_count: int = Field(ge=0)
+    total: int = Field(ge=0)
+    pass_rate: float = Field(ge=0, le=100)
+
+
+class FindingOut(BaseModel):
+    """Detailed current compliance finding."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        from_attributes=True,
+    )
+
+    id: int
+    asset_name: str
+    asset_external_id: str
+    asset_type: AssetType
+    nist_code: str
+    nist_function: str
+    status: CheckStatus
+    details: str | None
+    checked_at: datetime
+
+
+class FindingsPage(BaseModel):
+    """Paginated collection of current compliance findings."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1, le=500)
+    offset: int = Field(ge=0)
+    results: list[FindingOut]

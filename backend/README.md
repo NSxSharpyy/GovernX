@@ -1546,3 +1546,81 @@ The current development milestone does not establish completed end-to-end integr
 - [Scanner Ingestion API Contract](docs/ingestion-contract.md)
 - [Database Architecture](docs/database-schema.md)
 - [NIST Matrix Data Contract](docs/nist-matrix-contract.md)
+
+## Day 5 - Pillar and Findings APIs
+
+**Status:** Implementation and automated testing complete.
+
+Day 5 introduces read-only dashboard APIs that expose the
+current compliance posture of monitored assets.
+
+### New API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/pillars | NIST function-level compliance summaries |
+| GET | /api/v1/findings | Filtered and paginated compliance findings |
+
+### Implemented Features
+
+- Latest compliance check selection per asset and NIST subcategory.
+- Deterministic timestamp tie-breaking using database record IDs.
+- Database-side aggregation using SQLAlchemy.
+- Pass, fail, not-applicable and error counts.
+- Compliance pass-rate calculation.
+- Findings filtering by status, NIST function and asset identifier.
+- Server-side pagination with a maximum page size of 500.
+- Deterministic findings ordering.
+- Sanitized request validation.
+- Historical scan data preservation.
+- React dashboard integration-ready response schemas.
+
+### Compliance Pass Rate
+
+Pass rate = (Pass / (Pass + Fail)) x 100
+
+Not-applicable and error results are excluded from the
+pass-rate denominator. A pillar without scoreable checks
+returns a pass rate of 0.0.
+
+### Findings Query Parameters
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| status | Filter by check status | None |
+| function | Filter by NIST function | None |
+| asset_external_id | Filter by asset identifier | None |
+| limit | Maximum results per page (1-500) | 50 |
+| offset | Number of results to skip | 0 |
+
+### Example API Requests
+
+    curl http://127.0.0.1:8000/api/v1/pillars
+
+    curl http://127.0.0.1:8000/api/v1/findings
+
+    curl "http://127.0.0.1:8000/api/v1/findings?status=fail"
+
+    curl "http://127.0.0.1:8000/api/v1/findings?function=Protect"
+
+    curl "http://127.0.0.1:8000/api/v1/findings?limit=10&offset=0"
+
+### Day 5 Files
+
+- app/services/__init__.py
+- app/services/queries.py
+- app/api/dashboard.py
+- app/models/schemas.py
+- app/main.py
+- tests/test_day5_dashboard.py
+- tests/test_day1_setup.py
+
+### Testing Results
+
+- New Day 5 automated tests: 16 passed.
+- Complete regression suite: 571 passed.
+- Failed tests: 0.
+- Test pass rate: 100%.
+- Existing Starlette dependency deprecation warning: 1.
+
+No additional dependencies or database migrations were required.

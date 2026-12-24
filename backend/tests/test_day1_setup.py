@@ -812,6 +812,8 @@ def test_openapi_route_integrity(client):
         "/",
         "/health",
         ingestion_path,
+        f"{EXPECTED_API_PREFIX}/pillars",
+        f"{EXPECTED_API_PREFIX}/findings",
     }
 
     assert set(paths["/"]) == {"get"}
