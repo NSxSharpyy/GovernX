@@ -1,0 +1,228 @@
+{
+  "weights_version": "1.0.0",
+  "severity_scale": {
+    "CRITICAL": 10.0,
+    "HIGH": 7.0,
+    "MEDIUM": 4.0,
+    "LOW": 1.5
+  },
+  "total_weighted_controls": 24,
+  "controls": [
+    {
+      "check_id": "AWS_EC2_ASSET_TAGGING_COMPLIANCE",
+      "function_id": "ID",
+      "subcategory_id": "ID.AM-01",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_SOFTWARE_INVENTORY_SSM_MANAGED",
+      "function_id": "ID",
+      "subcategory_id": "ID.AM-02",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_S3_DATA_CLASSIFICATION_TAGGED",
+      "function_id": "ID",
+      "subcategory_id": "ID.AM-07",
+      "severity": "LOW",
+      "base_weight": 1.5,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 1.5
+    },
+    {
+      "check_id": "AWS_INSPECTOR_VULNERABILITY_SCAN_ENABLED",
+      "function_id": "ID",
+      "subcategory_id": "ID.RA-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_IAM_MFA_ENABLED",
+      "function_id": "PR",
+      "subcategory_id": "PR.AA-01",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.25,
+      "effective_weight": 12.5
+    },
+    {
+      "check_id": "AWS_IAM_ACCESS_KEY_ROTATION_90D",
+      "function_id": "PR",
+      "subcategory_id": "PR.AA-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_IAM_NO_STAR_ADMIN_POLICY",
+      "function_id": "PR",
+      "subcategory_id": "PR.AA-05",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.25,
+      "effective_weight": 12.5
+    },
+    {
+      "check_id": "AWS_S3_ACCOUNT_PUBLIC_ACCESS_BLOCK",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.2,
+      "effective_weight": 8.4
+    },
+    {
+      "check_id": "AWS_S3_DEFAULT_KMS_ENCRYPTION",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_RDS_TLS_IN_TRANSIT_ENFORCED",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-02",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_VPC_SG_NO_UNRESTRICTED_SSH_RDP",
+      "function_id": "PR",
+      "subcategory_id": "PR.PS-01",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.2,
+      "effective_weight": 12.0
+    },
+    {
+      "check_id": "AWS_EBS_DEFAULT_ENCRYPTION_ENABLED",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-01",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_CLOUDTRAIL_MULTI_REGION_ENABLED",
+      "function_id": "DE",
+      "subcategory_id": "DE.CM-06",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.15,
+      "effective_weight": 11.5
+    },
+    {
+      "check_id": "AWS_CLOUDTRAIL_LOG_FILE_VALIDATION",
+      "function_id": "DE",
+      "subcategory_id": "DE.CM-06",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_VPC_FLOW_LOGS_ENABLED",
+      "function_id": "DE",
+      "subcategory_id": "DE.CM-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_GUARDDUTY_DETECTOR_ENABLED",
+      "function_id": "DE",
+      "subcategory_id": "DE.AE-02",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_SECURITYHUB_ENABLED",
+      "function_id": "DE",
+      "subcategory_id": "DE.AE-03",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_EVENTBRIDGE_INCIDENT_WEBHOOK_CONFIGURED",
+      "function_id": "RS",
+      "subcategory_id": "RS.MA-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_INCIDENT_PAGERDUTY_SLACK_ROUTING",
+      "function_id": "RS",
+      "subcategory_id": "RS.CO-02",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_LAMBDA_AUTO_ISOLATE_COMPROMISED_IAM",
+      "function_id": "RS",
+      "subcategory_id": "RS.MI-01",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_RDS_AUTOMATED_BACKUPS_ENABLED",
+      "function_id": "RC",
+      "subcategory_id": "RC.RP-01",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.15,
+      "effective_weight": 11.5
+    },
+    {
+      "check_id": "AWS_RDS_MULTI_AZ_FAILOVER_ENABLED",
+      "function_id": "RC",
+      "subcategory_id": "RC.RP-03",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_S3_VERSIONING_AND_OBJECT_LOCK",
+      "function_id": "RC",
+      "subcategory_id": "RC.RP-05",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_BACKUP_VAULT_LOCK_CONFIGURED",
+      "function_id": "RC",
+      "subcategory_id": "RC.CO-03",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    }
+  ]
+}
