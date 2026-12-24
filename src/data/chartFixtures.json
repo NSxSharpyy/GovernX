@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "project": "GovernX",
+    "description": "Mock datasets for financial risk and NIST CSF 2.0 compliance visualization",
+    "source": "Illustrative data only - not real organizational risk data",
+    "currency": "USD",
+    "lossUnit": "USD millions",
+    "complianceScoreScale": "0-100",
+    "simulationCount": 10000
+  },
+  "monteCarloDistribution": [
+    { "lossRange": "0-0.5", "frequency": 1200, "probabilityPercent": 12.0 },
+    { "lossRange": "0.5-1.0", "frequency": 2300, "probabilityPercent": 23.0 },
+    { "lossRange": "1.0-1.5", "frequency": 2500, "probabilityPercent": 25.0 },
+    { "lossRange": "1.5-2.0", "frequency": 1800, "probabilityPercent": 18.0 },
+    { "lossRange": "2.0-2.5", "frequency": 1100, "probabilityPercent": 11.0 },
+    { "lossRange": "2.5-3.0", "frequency": 650, "probabilityPercent": 6.5 },
+    { "lossRange": "3.0-3.5", "frequency": 300, "probabilityPercent": 3.0 },
+    { "lossRange": "3.5-4.0", "frequency": 150, "probabilityPercent": 1.5 }
+  ],
+  "historicalComplianceTrends": [
+    {
+      "period": "2025-Q3",
+      "overallScore": 42,
+      "govern": 38,
+      "identify": 45,
+      "protect": 48,
+      "detect": 35,
+      "respond": 40,
+      "recover": 46
+    },
+    {
+      "period": "2025-Q4",
+      "overallScore": 48,
+      "govern": 44,
+      "identify": 50,
+      "protect": 53,
+      "detect": 41,
+      "respond": 46,
+      "recover": 51
+    },
+    {
+      "period": "2026-Q1",
+      "overallScore": 54,
+      "govern": 50,
+      "identify": 56,
+      "protect": 59,
+      "detect": 47,
+      "respond": 52,
+      "recover": 58
+    },
+    {
+      "period": "2026-Q2",
+      "overallScore": 61,
+      "govern": 57,
+      "identify": 63,
+      "protect": 66,
+      "detect": 55,
+      "respond": 59,
+      "recover": 65
+    },
+    {
+      "period": "2026-Q3",
+      "overallScore": 68,
+      "govern": 64,
+      "identify": 70,
+      "protect": 73,
+      "detect": 62,
+      "respond": 66,
+      "recover": 72
+    },
+    {
+      "period": "2026-Q4",
+      "overallScore": 74,
+      "govern": 71,
+      "identify": 76,
+      "protect": 79,
+      "detect": 68,
+      "respond": 72,
+      "recover": 78
+    }
+  ]
+}
+
