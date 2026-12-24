@@ -544,13 +544,25 @@ def check_redoc_documentation() -> None:
             "Unexpected external Google Fonts dependency.",
         )
 
+    redoc_routes = [
+        route
+        for route in app.routes
+        if getattr(route, "path", None) == "/redoc"
+    ]
+
     require(
-        len([
-            route
-            for route in app.routes
-            if route.path == "/redoc"
-        ]) == 1,
-        "Duplicate ReDoc routes detected.",
+        len(redoc_routes) == 1,
+        "Expected exactly one direct ReDoc route.",
+    )
+
+    require(
+        "GET" in (getattr(redoc_routes[0], "methods", None) or set()),
+        "ReDoc route does not support GET.",
+    )
+
+    require(
+        getattr(redoc_routes[0], "name", None) == "custom_redoc",
+        "Unexpected ReDoc route handler.",
     )
 
 
@@ -558,6 +570,7 @@ def check_openapi_contract() -> None:
     """Verify the generated OpenAPI specification."""
     from fastapi.testclient import TestClient
 
+    from app.core.config import settings
     from app.main import app
 
     with TestClient(app) as client:
@@ -580,9 +593,20 @@ def check_openapi_contract() -> None:
         "Unexpected OpenAPI version metadata.",
     )
 
+    expected_routes = {
+        "/": {"get"},
+        "/health": {"get"},
+        f"{settings.API_PREFIX}/ingest": {"post"},
+    }
+
+    actual_routes = {
+        path: set(operations)
+        for path, operations in schema["paths"].items()
+    }
+
     require(
-        set(schema["paths"]) == {"/", "/health"},
-        "Unexpected OpenAPI business routes.",
+        actual_routes == expected_routes,
+        "Unexpected OpenAPI business routes or HTTP methods.",
     )
 
     health_schema = schema["components"]["schemas"][

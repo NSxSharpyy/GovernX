@@ -16,7 +16,7 @@ and security controls.
 
 ## Development Status
 
-**Current milestone:** Day 3 - NIST Matrix Validation and Database Seeding
+**Current milestone:** Day 4 - Transactional Scanner Ingestion API
 
 **Application version:** 0.1.0
 
@@ -44,7 +44,7 @@ and security controls.
 - Configuration assignment validation.
 - Rejection of noncanonical numeric hostnames and HTML angle brackets in metadata.
 - Automated setup verification (21 checks, including all eight direct dependency imports).
-- Permanent regression suite (368 tests).
+- Permanent regression suite (555 tests).
 - Dependency auditing, SBOM and coverage evidence.
 
 ### Day 2 Database Features
@@ -91,13 +91,37 @@ and security controls.
 - Isolated automated database testing.
 - 101 additional permanent automated test cases.
 
+### Day 4 Scanner Ingestion Features
+
+- Versioned POST ingestion endpoint.
+- Strict scanner request and response schemas.
+- Maximum batch size of 500 compliance checks.
+- Validation against seeded NIST subcategory codes.
+- Application-level composite asset identity matching.
+- Asset reuse across sequential scan submissions.
+- Conflicting and ambiguous asset identity rejection.
+- Transactional scan, asset and raw-check persistence.
+- Explicit commit and rollback handling.
+- Backend-generated UTC ingestion timestamps.
+- Sanitized validation and internal error responses.
+- Maximum of 50 reported validation errors.
+- Synthetic scanner payload for integration testing.
+- Explicit OpenAPI success and error response contracts.
+- Ten permanent OpenAPI contract verification test cases.
+- Shared runtime and OpenAPI validation error limits.
+- Database failure and transaction rollback testing.
+- SQL-like input preservation and validation testing.
+- 187 additional permanent automated test cases.
+- 100% measured application statement and branch coverage.
+- Complete installed Python package vulnerability audit.
+
 ### Planned Features
 
-- Versioned business API routes.
+- Additional versioned business API routes.
 - Authentication and authorization.
-- Database-backed business API endpoints.
+- Additional database-backed business API endpoints.
 - Integration of the final Member 2 NIST CSF 2.0 matrix.
-- Asset and scan ingestion workflows.
+- Production scanner integration and ingestion hardening.
 - PostgreSQL compatibility verification.
 - Compliance assessment endpoints.
 - NIST CSF 2.0 ontology integration.
@@ -145,6 +169,10 @@ backend/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── ingest.py
+│   │   └── validation.py
 │   ├── core/
 │   │   ├── __init__.py
 │   │   └── config.py
@@ -157,10 +185,12 @@ backend/
 │       ├── models.py
 │       └── schemas.py
 ├── data/
-│   └── nist_matrix.json
+│   ├── nist_matrix.json
+│   └── mock_scan_payload.json
 ├── docs/
 │   ├── database-schema.md
-│   └── nist-matrix-contract.md
+│   ├── nist-matrix-contract.md
+│   └── ingestion-contract.md
 ├── scripts/
 │   ├── seed_nist_matrix.py
 │   └── verify_setup.py
@@ -169,7 +199,8 @@ backend/
     ├── test_day2_models.py
     ├── test_day2_migrations.py
     ├── test_day2_session.py
-    └── test_day3_seeding.py
+    ├── test_day3_seeding.py
+    └── test_day4_ingestion.py
 ```
 
 The local `.venv/` directory is excluded from version control.
@@ -186,7 +217,9 @@ from version control.
 |---|---|
 | `app/main.py` | Application initialization, middleware, routes, and documentation |
 | `app/core/config.py` | Centralized application configuration |
-| `app/models/schemas.py` | Pydantic response schemas |
+| `app/models/schemas.py` | Pydantic request and response schemas |
+| `app/api/ingest.py` | Transactional scanner ingestion endpoint |
+| `app/api/validation.py` | Sanitized request validation errors |
 | `app/models/models.py` | SQLAlchemy ORM models |
 | `app/db/base.py` | Shared declarative base |
 | `app/db/session.py` | Engine and session management |
@@ -196,6 +229,9 @@ from version control.
 | `docs/database-schema.md` | Database architecture documentation |
 | `docs/nist-matrix-contract.md` | NIST matrix integration contract |
 | `data/nist_matrix.json` | Temporary development reference dataset |
+| `data/mock_scan_payload.json` | Synthetic scanner integration payload |
+| `docs/ingestion-contract.md` | Scanner ingestion API contract |
+| `tests/test_day4_ingestion.py` | Ingestion, validation, transaction and security tests |
 | `scripts/seed_nist_matrix.py` | Matrix validation and transactional database seeding |
 | `tests/test_day3_seeding.py` | Matrix validation, seeding and transaction tests |
 | `tests/test_day2_models.py` | ORM and constraint tests |
@@ -413,6 +449,7 @@ to the machine running the application.
 |---|---|---|
 | GET | `/` | Backend welcome endpoint |
 | GET | `/health` | Application health check |
+| POST | `/api/v1/ingest` | Transactional scanner compliance ingestion |
 | GET | `/docs` | Interactive Swagger UI documentation |
 | GET | `/redoc` | Custom ReDoc documentation |
 | GET | `/openapi.json` | OpenAPI JSON specification |
@@ -478,7 +515,7 @@ app/core/config.py
 |---|---|---|
 | `APP_NAME` | GovernX Backend API | Application title |
 | `APP_VERSION` | 0.1.0 | Application version |
-| `API_PREFIX` | /api/v1 | Reserved prefix for future business routes |
+| `API_PREFIX` | /api/v1 | Prefix for versioned business API routes |
 | `CORS_ORIGINS` | Local development origins | Permitted browser origins |
 | `DATABASE_URL` | Absolute SQLite URL for backend/governx.db | Database connection URL |
 
@@ -495,9 +532,11 @@ API_PREFIX=/api/v1
 CORS_ORIGINS=["http://localhost:3000","http://localhost:5173","http://127.0.0.1:3000","http://127.0.0.1:5173"]
 ```
 
-The `API_PREFIX` setting is reserved for future business
-routes and is not applied to the current root and
-health endpoints.
+The `API_PREFIX` setting is applied to the ingestion
+router. The default ingestion endpoint is
+`POST /api/v1/ingest`.
+
+The root and health endpoints remain unprefixed.
 
 The `.env` file must not be committed to version control.
 
@@ -704,8 +743,8 @@ python -m pytest -q
 python scripts/verify_setup.py
 ```
 
-Expected complete regression baseline: 368 passed,
-1 existing deprecation warning.
+Expected complete Day 4 regression baseline: 555 passed,
+1 existing Starlette TestClient deprecation warning.
 
 The historical Day 1 setup verifier baseline is
 21/21 checks. The verifier is not a substitute for
@@ -917,7 +956,7 @@ without adding application dependencies.
 
 ### Known Testing Limitation
 
-`GOVX-DEP-005`: Starlette TestClient emits a deprecation warning with HTTPX 0.27.2. All 368 tests pass; the warning is not suppressed. Migration is deferred pending compatibility and security review.
+`GOVX-DEP-005`: Starlette TestClient emits a deprecation warning with HTTPX 0.27.2. All 368 tests passed at the Day 3 milestone. All 555 tests now pass at the Day 4 milestone; the warning is not suppressed. Migration is deferred pending compatibility and security review.
 
 ## Troubleshooting
 
@@ -1152,3 +1191,358 @@ https://github.com/NSxSharpyy/GovernX
 
 This backend component is maintained as part of
 the collaborative GovernX project.
+
+---
+
+## Day 4 — Transactional Scanner Ingestion API
+
+### Overview
+
+Day 4 introduces the first database-backed versioned business API endpoint for GovernX.
+
+The ingestion service receives structured compliance results from scanner components, validates the submitted data, resolves existing assets and NIST subcategories, and persists the complete scan within a database transaction.
+
+The current scanner integration uses synthetic development data pending confirmation of the final Member 1 scanner contract.
+
+### Ingestion Endpoint
+
+| Property | Value |
+|---|---|
+| HTTP method | POST |
+| Default endpoint | `/api/v1/ingest` |
+| Content type | `application/json` |
+| Successful status | 201 Created |
+| Maximum checks per request | 500 |
+| Maximum details length | 4096 characters |
+| Maximum reported validation errors | 50 |
+| Database transaction | One explicit commit per successful request |
+| Authentication | Not yet implemented |
+
+The endpoint path is configurable through the `API_PREFIX` application setting.
+
+### Ingestion Architecture
+
+```text
+Scanner / Synthetic Payload
+             |
+             v
+POST /api/v1/ingest
+             |
+             v
+Pydantic Request Validation
+             |
+             v
+NIST Subcategory Resolution
+             |
+             v
+Database Transaction
+    |
+    +-- Create ScanHistory
+    |
+    +-- Resolve or Create Assets
+    |
+    +-- Insert RawCheck Records
+    |
+    +-- Update Scan Check Count
+             |
+             v
+       Commit Transaction
+             |
+             v
+      HTTP 201 Response
+```
+
+Failures during database processing trigger an attempted rollback.
+
+### Request Example
+
+```json
+{
+  "source": "aws_scanner",
+  "checks": [
+    {
+      "asset_external_id": "demo-account:ap-south-1:ec2:instance-001",
+      "asset_name": "governx-demo-web-server",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "ID.AM-01",
+      "status": "pass",
+      "details": "Synthetic development inventory check."
+    }
+  ]
+}
+```
+
+The NIST subcategory must exist in the seeded reference table.
+
+### Supported Asset Types
+
+| Value | Description |
+|---|---|
+| `aws_ec2` | AWS EC2 instance |
+| `aws_iam_user` | AWS IAM user |
+| `aws_s3_bucket` | AWS S3 bucket |
+| `ad_user` | Active Directory user |
+| `ad_policy` | Active Directory policy |
+| `endpoint` | Endpoint device |
+| `other` | Other supported asset classification |
+
+### Supported Check Statuses
+
+| Value | Description |
+|---|---|
+| `pass` | Compliance check passed |
+| `fail` | Compliance check failed |
+| `not_applicable` | Check is not applicable |
+| `error` | Scanner could not complete the check |
+
+### Successful Response
+
+HTTP 201 Created:
+
+```json
+{
+  "scan_id": 1,
+  "raw_check_count": 1,
+  "status": "ingested"
+}
+```
+
+The scan identifier is generated by the database. Actual identifiers depend on existing records.
+
+### Error Responses
+
+| HTTP status | Description |
+|---|---|
+| 400 | Unknown NIST code or request body parsing failure |
+| 409 | Conflicting or ambiguous asset identity |
+| 422 | Request validation failure |
+| 500 | Internal ingestion or database operation failure |
+
+Example sanitized validation response:
+
+```json
+{
+  "detail": [
+    {
+      "type": "missing",
+      "loc": ["body", "checks", 0, "status"],
+      "msg": "Required field is missing."
+    }
+  ]
+}
+```
+
+Validation responses do not expose submitted input values or exception context.
+
+Malformed JSON returns HTTP 422. Invalid UTF-8 request bodies return a generic HTTP 400 response in the verified development environment.
+
+### Asset Identity and Persistence
+
+Assets are matched using the combination of `source_system` and `asset_external_id`.
+
+Existing matching assets are reused during sequential ingestion requests. Conflicting metadata and ambiguous existing identities are rejected.
+
+The scanner must provide sufficiently namespaced external identifiers to distinguish assets belonging to different accounts, regions, directories or tenants.
+
+Composite identity matching is currently enforced by application logic. Database-enforced composite uniqueness and concurrent ingestion guarantees remain future work.
+
+### Transaction Management
+
+Each successful request creates one scan record and its associated raw compliance checks.
+
+The ingestion transaction:
+
+1. Resolves the requested NIST subcategory codes.
+2. Creates a scan history record.
+3. Resolves or creates the required assets.
+4. Inserts the raw compliance checks.
+5. Updates the scan's raw-check count.
+6. Commits the complete transaction.
+7. Returns the successful response.
+
+Failures before successful commit trigger an attempted rollback.
+
+The current implementation does not calculate maturity scores or financial risk metrics during ingestion.
+
+### Timestamp Handling
+
+Scan receipt and raw-check timestamps are generated by the backend using UTC.
+
+The current database convention stores naive UTC datetime values.
+
+The raw-check timestamp represents backend ingestion time rather than the original scanner observation time.
+
+### Replay Behavior
+
+Repeated submissions create new scan history records and raw checks.
+
+Existing assets may be reused, but the endpoint does not currently provide request idempotency or replay protection.
+
+### Synthetic Scanner Payload
+
+The development fixture is available at:
+
+```text
+data/mock_scan_payload.json
+```
+
+It contains three compliance checks associated with two synthetic assets.
+
+The fixture uses NIST subcategory codes present in the bundled development matrix:
+
+- `ID.AM-01`
+- `PR.AA-01`
+- `PR.AA-05`
+
+The fixture does not contain real cloud credentials or production scanner evidence.
+
+### Safe Local Ingestion Demonstration
+
+Use a disposable database rather than submitting synthetic records to an existing development database.
+
+From the backend directory, with the virtual environment active:
+
+```bash
+DEMO_DIR="$(mktemp -d)"
+
+export DATABASE_URL="sqlite:///$DEMO_DIR/governx-demo.db"
+
+python -m alembic upgrade head
+
+python -m scripts.seed_nist_matrix
+
+python -m uvicorn app.main:app \
+    --host 127.0.0.1 \
+    --port 8001
+```
+
+In another terminal, from the backend directory:
+
+```bash
+curl -i \
+    -X POST \
+    http://127.0.0.1:8001/api/v1/ingest \
+    -H "Content-Type: application/json" \
+    --data-binary @data/mock_scan_payload.json
+```
+
+Expected response for the first successful submission to a fresh demonstration database:
+
+```json
+{
+  "scan_id": 1,
+  "raw_check_count": 3,
+  "status": "ingested"
+}
+```
+
+Stop the server using `Ctrl+C`.
+
+Restore the default database configuration in the server terminal:
+
+```bash
+unset DATABASE_URL
+```
+
+The disposable database remains in the temporary directory for inspection. Remove it only after confirming that it contains no required data.
+
+### Day 4 Automated Testing
+
+Run the ingestion test suite independently:
+
+```bash
+python -m pytest tests/test_day4_ingestion.py -q
+```
+
+Run the complete backend regression suite:
+
+```bash
+python -m pytest -q
+```
+
+### Day 4 Verified Test Results
+
+| Test suite | Passing test cases |
+|---|---:|
+| Day 1 backend foundation | 177 |
+| Day 2 ORM models | 62 |
+| Day 2 migrations | 16 |
+| Day 2 session management | 12 |
+| Day 3 matrix validation and seeding | 101 |
+| Day 4 scanner ingestion | 187 |
+| Complete backend regression suite | 555 |
+
+The ingestion test suite covers successful persistence, request validation, asset reuse, metadata conflicts, NIST code validation, transaction rollback, controlled database failures, malformed request bodies, sanitized error responses and SQL-like text handling.
+
+Database mutation tests use isolated databases.
+
+### Day 4 Coverage and Dependency Audit
+
+Verification date: 2026-12-24.
+
+| Verification | Result |
+|---|---:|
+| Application statements covered | 426/426 |
+| Application branches covered | 100/100 |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Installed Python packages audited | 37 |
+| Known dependency vulnerability findings | 0 reported |
+| Broken dependency requirements | 0 |
+| Persistent database checksum | Unchanged |
+| Foreign key violations | 0 |
+| Database schema drift | None detected |
+
+Coverage.py 7.18.0 and pip-audit 2.10.1 were used from isolated audit tooling environments.
+
+The coverage scope is limited to the application source under `app/`. Complete measured coverage does not establish exhaustive input coverage or the absence of security defects.
+
+Dependency audit results reflect the advisory information available at verification time. Version-pinned dependencies are not equivalent to hash-verified package artifacts.
+
+The Starlette TestClient deprecation warning remains documented. Existing dependency versions are retained for this development milestone.
+
+### Security Boundaries and Production Limitations
+
+The ingestion endpoint implements strict request validation, sanitized error responses, ORM-based database operations and transaction rollback handling.
+
+The following controls remain pending:
+
+- Scanner authentication and authorization.
+- Tenant-aware access control.
+- Production TLS configuration.
+- Request body size enforcement before parsing.
+- Rate limiting and resource exhaustion protection.
+- Request idempotency and replay protection.
+- Database-enforced composite asset uniqueness.
+- Concurrent ingestion verification.
+- Actual PostgreSQL integration testing.
+- Scanner evidence authenticity verification.
+- Production monitoring and deployment security review.
+
+Field and batch limits apply after request parsing.
+
+CORS does not replace authentication or authorization.
+
+Scanner-provided text must be treated as untrusted data by downstream services and frontend components.
+
+The endpoint must remain restricted to controlled development environments.
+
+### Team Integration Status
+
+| Component | Integration status |
+|---|---|
+| Member 1 — Cloud scanner | Synthetic contract available; real scanner confirmation pending |
+| Member 2 — NIST scoring | Temporary reference matrix available; final matrix pending |
+| Member 3 — Backend API | Day 4 ingestion implementation verified |
+| Member 4 — Risk quantification | Ingestion data available for future integration |
+| Member 5 — Frontend | OpenAPI contract available for future integration |
+| Member 6 — QA | Automated ingestion regression suite available |
+
+The current development milestone does not establish completed end-to-end integration with the other GovernX components.
+
+### Related Documentation
+
+- [Scanner Ingestion API Contract](docs/ingestion-contract.md)
+- [Database Architecture](docs/database-schema.md)
+- [NIST Matrix Data Contract](docs/nist-matrix-contract.md)

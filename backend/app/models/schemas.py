@@ -1,8 +1,95 @@
-"""Pydantic response schemas for the GovernX Backend API."""
+
+"""Pydantic request and response schemas for GovernX."""
+
+import re
+import unicodedata
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+)
+
+from app.models.models import AssetType, CheckStatus
+
+
+# ==========================================================
+# Ingestion validation limits
+# ==========================================================
+
+MAX_SOURCE_LENGTH = 100
+MAX_EXTERNAL_ID_LENGTH = 255
+MAX_ASSET_NAME_LENGTH = 255
+MAX_SOURCE_SYSTEM_LENGTH = 100
+MAX_NIST_CODE_LENGTH = 20
+MAX_DETAILS_LENGTH = 4096
+MAX_CHECKS_PER_REQUEST = 500
+
+NIST_CODE_PATTERN = (
+    r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-[0-9]{2}$"
+)
+
+NIST_CODE_REGEX = re.compile(NIST_CODE_PATTERN)
+
+
+# ==========================================================
+# Shared text validation
+# ==========================================================
+
+
+def validate_utf8_text(
+    value: str,
+    *,
+    allow_multiline: bool = False,
+) -> str:
+    """Reject unsafe Unicode and unsupported control characters."""
+
+    try:
+        value.encode("utf-8", errors="strict")
+
+    except UnicodeEncodeError:
+        raise ValueError(
+            "Text must contain valid UTF-8 characters."
+        ) from None
+
+    for character in value:
+
+        if (
+            allow_multiline
+            and character in ("\n", "\r", "\t")
+        ):
+            continue
+
+        if unicodedata.category(character) == "Cc":
+            raise ValueError(
+                "Text contains unsupported control characters."
+            )
+
+    return value
+
+
+def validate_required_text(value: str) -> str:
+    """Validate required text without silently modifying it."""
+
+    if not value.strip():
+        raise ValueError(
+            "Required text must not be empty."
+        )
+
+    if value != value.strip():
+        raise ValueError(
+            "Leading or trailing whitespace is not permitted."
+        )
+
+    return validate_utf8_text(value)
+
+
+# ==========================================================
+# Existing Day 1 health response
+# ==========================================================
 
 
 class HealthResponse(BaseModel):
@@ -28,4 +115,196 @@ class HealthResponse(BaseModel):
         min_length=1,
         description="Current version of the backend application.",
         examples=["0.1.0"],
+    )
+
+
+# ==========================================================
+# Individual scanner compliance check
+# ==========================================================
+
+
+class RawCheckInput(BaseModel):
+    """Validate an individual scanner compliance result."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+    )
+
+    asset_external_id: str = Field(
+        min_length=1,
+        max_length=MAX_EXTERNAL_ID_LENGTH,
+        description="External asset identifier.",
+        examples=["i-mock-001"],
+    )
+
+    asset_name: str = Field(
+        min_length=1,
+        max_length=MAX_ASSET_NAME_LENGTH,
+        description="Human-readable asset name.",
+        examples=["Development EC2 Instance"],
+    )
+
+    asset_type: AssetType = Field(
+        strict=False,
+        description="Supported infrastructure or identity asset type.",
+        examples=["aws_ec2"],
+    )
+
+    source_system: str = Field(
+        min_length=1,
+        max_length=MAX_SOURCE_SYSTEM_LENGTH,
+        description="Asset identity namespace.",
+        examples=["aws"],
+    )
+
+    nist_code: str = Field(
+        min_length=1,
+        max_length=MAX_NIST_CODE_LENGTH,
+        pattern=NIST_CODE_PATTERN,
+        description="NIST CSF 2.0 subcategory identifier.",
+        examples=["ID.AM-01"],
+    )
+
+    status: CheckStatus = Field(
+        strict=False,
+        description="Individual compliance check outcome.",
+        examples=["pass"],
+    )
+
+    details: str | None = Field(
+        default=None,
+        max_length=MAX_DETAILS_LENGTH,
+        description="Optional scanner evidence or check details.",
+        examples=["Instance recorded in asset inventory."],
+    )
+
+    @field_validator(
+        "asset_external_id",
+        "asset_name",
+        "source_system",
+        "nist_code",
+    )
+    @classmethod
+    def validate_required_fields(
+        cls,
+        value: str,
+    ) -> str:
+        """Reject malformed required text fields."""
+
+        return validate_required_text(value)
+
+    @field_validator("asset_type", "status", mode="before")
+    @classmethod
+    def validate_enum_input(cls, value):
+        """Prevent non-string values from being coerced into enums."""
+
+        if not isinstance(value, str):
+            raise ValueError(
+                "Enum values must be strings."
+            )
+
+        return value
+
+    @field_validator("nist_code")
+    @classmethod
+    def validate_nist_code(
+        cls,
+        value: str,
+    ) -> str:
+        """Require the complete NIST identifier structure."""
+
+        if not NIST_CODE_REGEX.fullmatch(value):
+            raise ValueError(
+                "Invalid NIST subcategory code structure."
+            )
+
+        return value
+
+    @field_validator("details")
+    @classmethod
+    def validate_details(
+        cls,
+        value: str | None,
+    ) -> str | None:
+        """Validate optional multiline scanner evidence."""
+
+        if value is None:
+            return None
+
+        return validate_utf8_text(
+            value,
+            allow_multiline=True,
+        )
+
+
+# ==========================================================
+# Complete scanner ingestion request
+# ==========================================================
+
+
+class IngestRequest(BaseModel):
+    """Validate a complete incoming scanner payload."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+    )
+
+    source: str = Field(
+        min_length=1,
+        max_length=MAX_SOURCE_LENGTH,
+        description="Identifier of the reporting scanner.",
+        examples=["aws_scanner"],
+    )
+
+    checks: list[RawCheckInput] = Field(
+        min_length=1,
+        max_length=MAX_CHECKS_PER_REQUEST,
+        description="Compliance checks belonging to one scan.",
+    )
+
+    @field_validator("source")
+    @classmethod
+    def validate_source(
+        cls,
+        value: str,
+    ) -> str:
+        """Validate the reporting scanner identifier."""
+
+        return validate_required_text(value)
+
+
+# ==========================================================
+# Successful ingestion response
+# ==========================================================
+
+
+class IngestResponse(BaseModel):
+    """Represent a successfully persisted scanner payload."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+    )
+
+    scan_id: int = Field(
+        gt=0,
+        description="Database-generated scan identifier.",
+        examples=[1],
+    )
+
+    raw_check_count: int = Field(
+        ge=1,
+        le=MAX_CHECKS_PER_REQUEST,
+        description="Number of successfully persisted checks.",
+        examples=[3],
+    )
+
+    status: Literal["ingested"] = Field(
+        description="Successful ingestion status.",
+        examples=["ingested"],
     )

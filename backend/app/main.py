@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html
 from fastapi.responses import HTMLResponse
 
+from app.api.ingest import router as ingest_router
 from app.core.config import settings
 from app.models.schemas import HealthResponse
 
@@ -34,6 +35,13 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+
+# Register versioned ingestion endpoints.
+app.include_router(
+    ingest_router,
+    prefix=settings.API_PREFIX,
 )
 
 

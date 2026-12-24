@@ -762,13 +762,17 @@ def test_redoc_external_google_fonts_disabled(client):
 
 
 def test_no_duplicate_redoc_routes():
+    """Ensure exactly one direct ReDoc route is registered."""
+
     routes = [
         route
         for route in app.routes
-        if route.path == "/redoc"
+        if getattr(route, "path", None) == "/redoc"
     ]
 
     assert len(routes) == 1
+    assert "GET" in routes[0].methods
+    assert routes[0].name == "custom_redoc"
 
 
 def test_openapi_endpoint(client):
@@ -790,17 +794,39 @@ def test_openapi_metadata(client):
     assert "NIST CSF 2.0" in schema["info"]["description"]
 
 
+
 def test_openapi_route_integrity(client):
-    schema = client.get("/openapi.json").json()
+    """Verify the expected GovernX API route contract."""
 
-    assert set(schema["paths"]) == {"/", "/health"}
+    response = client.get("/openapi.json")
 
-    assert "get" in schema["paths"]["/"]
-    assert "get" in schema["paths"]["/health"]
+    assert response.status_code == 200
 
-    assert "/redoc" not in schema["paths"]
-    assert "/docs" not in schema["paths"]
+    schema = response.json()
 
+    paths = schema["paths"]
+
+    ingestion_path = f"{EXPECTED_API_PREFIX}/ingest"
+
+    assert set(paths) == {
+        "/",
+        "/health",
+        ingestion_path,
+    }
+
+    assert set(paths["/"]) == {"get"}
+
+    assert set(paths["/health"]) == {"get"}
+
+    assert set(paths[ingestion_path]) == {"post"}
+
+    assert "/redoc" not in paths
+
+    assert "/docs" not in paths
+
+    assert "/openapi.json" not in paths
+
+    assert "/docs/oauth2-redirect" not in paths
 
 def test_openapi_health_response_contract(client):
     schema = client.get("/openapi.json").json()

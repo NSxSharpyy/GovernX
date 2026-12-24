@@ -1,0 +1,32 @@
+{
+  "source": "aws_scanner",
+  "checks": [
+    {
+      "asset_external_id": "demo-account:ap-south-1:ec2:instance-001",
+      "asset_name": "governx-demo-web-server",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "ID.AM-01",
+      "status": "pass",
+      "details": "Synthetic check: EC2 instance is recorded in the asset inventory."
+    },
+    {
+      "asset_external_id": "demo-account:iam:user-001",
+      "asset_name": "governx-demo-service-user",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-01",
+      "status": "pass",
+      "details": "Synthetic check: IAM identity and associated credentials are recorded in the identity inventory."
+    },
+    {
+      "asset_external_id": "demo-account:iam:user-001",
+      "asset_name": "governx-demo-service-user",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-05",
+      "status": "fail",
+      "details": "Synthetic finding: IAM permissions exceed the defined least-privilege requirements."
+    }
+  ]
+}
