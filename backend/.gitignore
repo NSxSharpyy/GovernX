@@ -32,3 +32,10 @@ __pycache__/
 .coverage
 htmlcov/
 coverage.xml
+
+# Day 6 - Mock server runtime files
+governx_staging.db
+governx_staging.db-wal
+governx_staging.db-shm
+governx_staging.db-journal
+.governx_staging.lock

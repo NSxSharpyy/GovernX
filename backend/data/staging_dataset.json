@@ -1,0 +1,140 @@
+{
+  "source": "staging_sample_data",
+  "checks": [
+    {
+      "asset_external_id": "i-mock-web-001",
+      "asset_name": "prod-web-01",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "GV.OC-01",
+      "status": "pass",
+      "details": "Synthetic evidence: asset aligned with documented organizational mission."
+    },
+    {
+      "asset_external_id": "i-mock-web-001",
+      "asset_name": "prod-web-01",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "ID.AM-01",
+      "status": "pass",
+      "details": "Instance tagged and recorded in the asset inventory."
+    },
+    {
+      "asset_external_id": "i-mock-web-001",
+      "asset_name": "prod-web-01",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "PR.AA-01",
+      "status": "fail",
+      "details": "Instance access credentials are not centrally managed."
+    },
+    {
+      "asset_external_id": "i-mock-web-001",
+      "asset_name": "prod-web-01",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "PR.AA-05",
+      "status": "pass",
+      "details": "Instance access permissions follow least privilege."
+    },
+    {
+      "asset_external_id": "i-mock-web-001",
+      "asset_name": "prod-web-01",
+      "asset_type": "aws_ec2",
+      "source_system": "aws",
+      "nist_code": "DE.CM-01",
+      "status": "pass",
+      "details": "VPC flow logs enabled for network monitoring."
+    },
+    {
+      "asset_external_id": "mock-user-admin01",
+      "asset_name": "admin01 (IAM)",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-01",
+      "status": "fail",
+      "details": "Privileged user credentials do not meet identity management requirements."
+    },
+    {
+      "asset_external_id": "mock-user-admin01",
+      "asset_name": "admin01 (IAM)",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-05",
+      "status": "fail",
+      "details": "AdministratorAccess attached directly; violates least privilege."
+    },
+    {
+      "asset_external_id": "mock-user-jdoe",
+      "asset_name": "jdoe (IAM)",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-01",
+      "status": "pass",
+      "details": "User identity and credentials are centrally managed."
+    },
+    {
+      "asset_external_id": "mock-user-jdoe",
+      "asset_name": "jdoe (IAM)",
+      "asset_type": "aws_iam_user",
+      "source_system": "aws",
+      "nist_code": "PR.AA-05",
+      "status": "pass",
+      "details": "Permissions restricted to the ReadOnlyAccess policy."
+    },
+    {
+      "asset_external_id": "mock-bucket-logs",
+      "asset_name": "s3-logs-archive",
+      "asset_type": "aws_s3_bucket",
+      "source_system": "aws",
+      "nist_code": "PR.AA-05",
+      "status": "fail",
+      "details": "Bucket access policy grants unnecessarily broad permissions."
+    },
+    {
+      "asset_external_id": "mock-bucket-logs",
+      "asset_name": "s3-logs-archive",
+      "asset_type": "aws_s3_bucket",
+      "source_system": "aws",
+      "nist_code": "ID.RA-01",
+      "status": "error",
+      "details": "Scanner timeout while retrieving bucket security configuration."
+    },
+    {
+      "asset_external_id": "mock-endpoint-042",
+      "asset_name": "laptop-042",
+      "asset_type": "endpoint",
+      "source_system": "edr",
+      "nist_code": "DE.CM-03",
+      "status": "pass",
+      "details": "EDR agent actively monitoring endpoint activity."
+    },
+    {
+      "asset_external_id": "mock-endpoint-042",
+      "asset_name": "laptop-042",
+      "asset_type": "endpoint",
+      "source_system": "edr",
+      "nist_code": "RS.AN-03",
+      "status": "not_applicable",
+      "details": "No incidents requiring root cause investigation during this period."
+    },
+    {
+      "asset_external_id": "mock-policy-ir",
+      "asset_name": "Incident Response Plan v3",
+      "asset_type": "ad_policy",
+      "source_system": "governance",
+      "nist_code": "RS.MI-01",
+      "status": "pass",
+      "details": "Synthetic incident exercise confirms successful containment procedures."
+    },
+    {
+      "asset_external_id": "mock-policy-ir",
+      "asset_name": "Incident Response Plan v3",
+      "asset_type": "ad_policy",
+      "source_system": "governance",
+      "nist_code": "RC.RP-01",
+      "status": "fail",
+      "details": "Recovery plan execution was unsuccessful during a simulated incident."
+    }
+  ]
+}
