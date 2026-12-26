@@ -319,7 +319,22 @@ class IngestResponse(BaseModel):
 class PillarSummary(BaseModel):
     """Current compliance summary for one NIST function."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "function": "Protect",
+                    "pass_count": 3,
+                    "fail_count": 4,
+                    "not_applicable_count": 0,
+                    "error_count": 0,
+                    "total": 7,
+                    "pass_rate": 42.9,
+                }
+            ]
+        },
+    )
 
     function: str
     pass_count: int = Field(ge=0)
@@ -336,6 +351,21 @@ class FindingOut(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "asset_name": "prod-web-01",
+                    "asset_external_id": "i-mock-web-001",
+                    "asset_type": "aws_ec2",
+                    "nist_code": "PR.AA-01",
+                    "nist_function": "Protect",
+                    "status": "fail",
+                    "details": "Access credentials are not centrally managed.",
+                    "checked_at": "2026-12-26T10:00:00",
+                }
+            ]
+        },
     )
 
     id: int
@@ -352,7 +382,31 @@ class FindingOut(BaseModel):
 class FindingsPage(BaseModel):
     """Paginated collection of current compliance findings."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "total": 1,
+                    "limit": 50,
+                    "offset": 0,
+                    "results": [
+                        {
+                            "id": 1,
+                            "asset_name": "prod-web-01",
+                            "asset_external_id": "i-mock-web-001",
+                            "asset_type": "aws_ec2",
+                            "nist_code": "PR.AA-01",
+                            "nist_function": "Protect",
+                            "status": "fail",
+                            "details": "Access credentials are not centrally managed.",
+                            "checked_at": "2026-12-26T10:00:00",
+                        }
+                    ],
+                }
+            ]
+        },
+    )
 
     total: int = Field(ge=0)
     limit: int = Field(ge=1, le=500)

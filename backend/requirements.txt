@@ -21,3 +21,6 @@ setuptools==84.2.1
 # Day 2 - Database ORM and schema migrations
 SQLAlchemy==2.0.35
 alembic==1.13.3
+
+# Day 7 - PostgreSQL database connectivity
+psycopg2-binary==2.9.9
