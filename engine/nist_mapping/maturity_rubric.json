@@ -1,0 +1,43 @@
+{
+  "rubric_version": "1.0.0",
+  "status_credit_multipliers": {
+    "PASS": 1.0,
+    "WARNING": 0.5,
+    "FAIL": 0.0
+  },
+  "excluded_statuses": [
+    "ERROR",
+    "NOT_APPLICABLE"
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "label": "Partial",
+      "min_score": 0.0,
+      "max_score": 39.99
+    },
+    {
+      "tier": 2,
+      "label": "Risk Informed",
+      "min_score": 40.0,
+      "max_score": 69.99
+    },
+    {
+      "tier": 3,
+      "label": "Repeatable",
+      "min_score": 70.0,
+      "max_score": 89.99
+    },
+    {
+      "tier": 4,
+      "label": "Adaptive",
+      "min_score": 90.0,
+      "max_score": 100.0
+    }
+  ],
+  "empty_pillar_default": {
+    "score": null,
+    "tier": null,
+    "tier_label": "NO_TELEMETRY"
+  }
+}
