@@ -215,7 +215,11 @@ def submit_payload(client, payload):
         "scan_id",
         "raw_check_count",
         "status",
+        "maturity_tier",
     }
+
+    assert type(result["maturity_tier"]) is float
+    assert 0.0 <= result["maturity_tier"] <= 4.0
 
     assert type(result["scan_id"]) is int
     assert result["scan_id"] > 0
@@ -356,7 +360,7 @@ def test_day4_successful_database_counts(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 3,
-        "risk_metrics": 0,
+        "risk_metrics": 1,
         "scan_history": 1,
     }
 
@@ -409,7 +413,7 @@ def test_day4_single_check_ingestion(
         "assets": 1,
         "nist_subcategories": 12,
         "raw_checks": 1,
-        "risk_metrics": 0,
+        "risk_metrics": 1,
         "scan_history": 1,
     }
 
@@ -433,23 +437,34 @@ def test_day4_ingestion_preserves_nist_matrix(
     assert after == before
 
 
-def test_day4_ingestion_does_not_create_risk_metrics(
+def test_day4_ingestion_creates_one_risk_metric(
     client,
     seeded_db,
     mock_payload,
 ):
+    """Day 8: every successful scan creates one risk metric."""
 
-    submit_payload(client, mock_payload)
+    result = submit_payload(client, mock_payload)
 
     with seeded_db() as db:
 
-        count = db.scalar(
-            select(func.count()).select_from(
-                RiskMetric
-            )
+        metrics = db.scalars(
+            select(RiskMetric)
+        ).all()
+
+        assert len(metrics) == 1
+
+        metric = metrics[0]
+
+        assert metric.scan_id == result["scan_id"]
+
+        assert metric.overall_maturity_tier == (
+            result["maturity_tier"]
         )
 
-        assert count == 0
+        assert metric.annualized_loss_expectancy is None
+        assert metric.value_at_risk is None
+        assert metric.computed_at is not None
 
 
 
@@ -706,7 +721,7 @@ def test_day4_replay_creates_new_scan(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 6,
-        "risk_metrics": 0,
+        "risk_metrics": 2,
         "scan_history": 2,
     }
 
@@ -1176,7 +1191,7 @@ def test_day4_maximum_batch_accepted(
         "assets": 1,
         "nist_subcategories": 12,
         "raw_checks": 500,
-        "risk_metrics": 0,
+        "risk_metrics": 1,
         "scan_history": 1,
     }
 
@@ -1503,7 +1518,7 @@ def test_day4_rollback_preserves_previous_scan(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 3,
-        "risk_metrics": 0,
+        "risk_metrics": 1,
         "scan_history": 1,
     }
 
@@ -1533,7 +1548,7 @@ def test_day4_valid_request_after_rollback(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 3,
-        "risk_metrics": 0,
+        "risk_metrics": 1,
         "scan_history": 1,
     }
 
@@ -1741,7 +1756,7 @@ def test_day4_database_failure_preserves_existing_data(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 6,
-        "risk_metrics": 0,
+        "risk_metrics": 2,
         "scan_history": 2,
     }
 
@@ -2634,7 +2649,7 @@ def test_day4_phase12_sql_like_text_preserved(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 2,
-        "risk_metrics": 0,
+        "risk_metrics": 2,
         "scan_history": 2,
     }
 
@@ -2644,7 +2659,7 @@ def test_day4_phase12_sql_like_text_preserved(
         "assets": 2,
         "nist_subcategories": 12,
         "raw_checks": 3,
-        "risk_metrics": 0,
+        "risk_metrics": 3,
         "scan_history": 3,
     }
 
@@ -2931,7 +2946,22 @@ def test_day4_phase14_openapi_success_contract():
         "scan_id",
         "raw_check_count",
         "status",
+        "maturity_tier",
     }
+
+    maturity_schema = response_schema["properties"][
+        "maturity_tier"
+    ]
+
+    assert maturity_schema.get("default") is None
+
+    assert {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 4.0,
+    } in maturity_schema["anyOf"]
+
+    assert {"type": "null"} in maturity_schema["anyOf"]
 
     assert set(response_schema["required"]) == {
         "scan_id",

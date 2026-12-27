@@ -310,6 +310,17 @@ class IngestResponse(BaseModel):
         examples=["ingested"],
     )
 
+    maturity_tier: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=4.0,
+        allow_inf_nan=False,
+        description=(
+            "Calculated overall maturity score for the scan."
+        ),
+        examples=[2.4],
+    )
+
 
 # ==========================================================
 # Day 5 - Dashboard response schemas

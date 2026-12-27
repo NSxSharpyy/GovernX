@@ -2,6 +2,7 @@
 """Transactional scanner result ingestion for GovernX."""
 
 import logging
+import math
 
 from typing import Annotated
 
@@ -20,6 +21,7 @@ from app.models.models import (
     Asset,
     NISTSubcategory,
     RawCheck,
+    RiskMetric,
     ScanHistory,
 )
 
@@ -27,6 +29,12 @@ from app.models.schemas import (
     IngestRequest,
     IngestResponse,
     RawCheckInput,
+)
+
+
+# MOCK / TEMPORARY - see docs/scoring-contract.md.
+from app.services.mock_maturity_scorer import (
+    compute_maturity_tier,
 )
 
 
@@ -47,8 +55,8 @@ router = APIRouter(
 def resolve_nist_subcategories(
     db: Session,
     payload: IngestRequest,
-) -> dict[str, int]:
-    """Resolve every requested NIST code before writing data."""
+) -> dict[str, tuple[int, int]]:
+    """Resolve NIST codes and trusted target tiers."""
 
     requested_codes = {
         check.nist_code
@@ -58,6 +66,7 @@ def resolve_nist_subcategories(
     statement = select(
         NISTSubcategory.code,
         NISTSubcategory.id,
+        NISTSubcategory.target_tier,
     ).where(
         NISTSubcategory.code.in_(requested_codes)
     )
@@ -65,8 +74,8 @@ def resolve_nist_subcategories(
     records = db.execute(statement).all()
 
     resolved_codes = {
-        code: subcategory_id
-        for code, subcategory_id in records
+        code: (subcategory_id, target_tier)
+        for code, subcategory_id, target_tier in records
     }
 
     missing_codes = (
@@ -305,7 +314,7 @@ def ingest_scan(
 
     try:
         # Resolve all NIST references before creating records.
-        nist_ids = resolve_nist_subcategories(
+        nist_subcategories = resolve_nist_subcategories(
             db,
             payload,
         )
@@ -326,6 +335,9 @@ def ingest_scan(
             Asset,
         ] = {}
 
+        # Day 8: collect trusted scoring inputs.
+        check_results_for_scoring: list[dict] = []
+
         # Process every validated compliance check.
         for check in payload.checks:
 
@@ -335,9 +347,13 @@ def ingest_scan(
                 asset_cache,
             )
 
+            subcategory_id, target_tier = (
+                nist_subcategories[check.nist_code]
+            )
+
             raw_check = RawCheck(
                 asset_id=asset.id,
-                subcategory_id=nist_ids[check.nist_code],
+                subcategory_id=subcategory_id,
                 scan_id=scan.id,
                 status=check.status,
                 details=check.details,
@@ -345,8 +361,36 @@ def ingest_scan(
 
             db.add(raw_check)
 
+            check_results_for_scoring.append({
+                "status": check.status.value,
+                "target_tier": target_tier,
+            })
+
         # Record the number of accepted checks.
         scan.raw_check_count = len(payload.checks)
+
+        # Day 8: calculate the maturity tier.
+        maturity_tier = compute_maturity_tier(
+            check_results_for_scoring
+        )
+
+        # Reject invalid scoring engine outputs.
+        if (
+            type(maturity_tier) is not float
+            or not math.isfinite(maturity_tier)
+            or not 0.0 <= maturity_tier <= 4.0
+        ):
+            raise ValueError(
+                "Scoring engine returned an invalid maturity tier."
+            )
+
+        # Persist one risk metric per successfully scored scan.
+        risk_metric = RiskMetric(
+            scan_id=scan.id,
+            overall_maturity_tier=maturity_tier,
+        )
+
+        db.add(risk_metric)
 
         # Force pending database operations to execute.
         db.flush()
@@ -356,6 +400,7 @@ def ingest_scan(
             scan_id=scan.id,
             raw_check_count=scan.raw_check_count,
             status="ingested",
+            maturity_tier=maturity_tier,
         )
 
         # The only transaction commit in this endpoint.
