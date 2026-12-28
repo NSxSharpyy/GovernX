@@ -423,3 +423,85 @@ class FindingsPage(BaseModel):
     limit: int = Field(ge=1, le=500)
     offset: int = Field(ge=0)
     results: list[FindingOut]
+
+
+# ==========================================================
+# Day 9 - Historical snapshot response schemas
+# ==========================================================
+
+
+class HistoryEntry(BaseModel):
+    """Represent one historical compliance and risk snapshot."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+    )
+
+    scan_id: int = Field(
+        gt=0,
+        description="Unique identifier of the historical scan.",
+    )
+
+    source: str = Field(
+        min_length=1,
+        description="Identifier of the reporting scanner.",
+    )
+
+    received_at: datetime = Field(
+        description="UTC timestamp when the scan was received.",
+    )
+
+    raw_check_count: int = Field(
+        ge=0,
+        description="Number of compliance checks in the scan.",
+    )
+
+    maturity_tier: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=4.0,
+        allow_inf_nan=False,
+        description="Stored maturity score for this scan.",
+    )
+
+    annualized_loss_expectancy: float | None = Field(
+        default=None,
+        allow_inf_nan=False,
+        description="Stored annualized loss expectancy, if available.",
+    )
+
+    value_at_risk: float | None = Field(
+        default=None,
+        allow_inf_nan=False,
+        description="Stored value at risk, if available.",
+    )
+
+
+class HistoryResponse(BaseModel):
+    """Paginated chronological collection of historical scans."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+    )
+
+    total: int = Field(
+        ge=0,
+        description="Total scans matching the date filters.",
+    )
+
+    limit: int = Field(
+        ge=1,
+        le=1000,
+        description="Maximum number of returned snapshots.",
+    )
+
+    offset: int = Field(
+        ge=0,
+        description="Number of matching snapshots skipped.",
+    )
+
+    results: list[HistoryEntry] = Field(
+        description="Historical snapshots in chronological order.",
+    )

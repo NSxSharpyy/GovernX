@@ -6,6 +6,7 @@ from fastapi.openapi.docs import get_redoc_html
 from fastapi.responses import HTMLResponse
 
 from app.api.dashboard import router as dashboard_router
+from app.api.history import router as history_router
 from app.api.ingest import router as ingest_router
 from app.core.config import settings
 from app.models.schemas import HealthResponse
@@ -50,6 +51,13 @@ app.include_router(
 # Register versioned dashboard endpoints.
 app.include_router(
     dashboard_router,
+    prefix=settings.API_PREFIX,
+)
+
+
+# Register versioned historical snapshot endpoints.
+app.include_router(
+    history_router,
     prefix=settings.API_PREFIX,
 )
 

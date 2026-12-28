@@ -814,6 +814,7 @@ def test_openapi_route_integrity(client):
         ingestion_path,
         f"{EXPECTED_API_PREFIX}/pillars",
         f"{EXPECTED_API_PREFIX}/findings",
+        f"{EXPECTED_API_PREFIX}/history",
     }
 
     assert set(paths["/"]) == {"get"}
@@ -821,6 +822,10 @@ def test_openapi_route_integrity(client):
     assert set(paths["/health"]) == {"get"}
 
     assert set(paths[ingestion_path]) == {"post"}
+
+    assert set(
+        paths[f"{EXPECTED_API_PREFIX}/history"]
+    ) == {"get"}
 
     assert "/redoc" not in paths
 
