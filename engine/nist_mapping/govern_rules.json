@@ -1,0 +1,62 @@
+{
+  "matrix_version": "1.1.0",
+  "scope": [
+    "GV"
+  ],
+  "rules": [
+    {
+      "check_id": "AWS_ORG_SCP_ROOT_GUARDRAILS_ENABLED",
+      "provider": "aws",
+      "service": "Organizations",
+      "function_id": "GV",
+      "category_id": "GV.OC",
+      "subcategory_id": "GV.OC-01",
+      "default_severity": "CRITICAL"
+    },
+    {
+      "check_id": "AWS_CONFIG_ORG_CONFORMANCE_PACK_ACTIVE",
+      "provider": "aws",
+      "service": "Config",
+      "function_id": "GV",
+      "category_id": "GV.PO",
+      "subcategory_id": "GV.PO-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_ACCOUNT_SECURITY_CONTACT_CONFIGURED",
+      "provider": "aws",
+      "service": "Account",
+      "function_id": "GV",
+      "category_id": "GV.RR",
+      "subcategory_id": "GV.RR-02",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_IAM_ACCESS_ANALYZER_EXTERNAL_ENABLED",
+      "provider": "aws",
+      "service": "IAM",
+      "function_id": "GV",
+      "category_id": "GV.RM",
+      "subcategory_id": "GV.RM-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_ORG_CLOUDTRAIL_AGGREGATION_ENABLED",
+      "provider": "aws",
+      "service": "CloudTrail",
+      "function_id": "GV",
+      "category_id": "GV.OV",
+      "subcategory_id": "GV.OV-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_VENDOR_IAM_THIRD_PARTY_EXTERNAL_ID",
+      "provider": "aws",
+      "service": "IAM",
+      "function_id": "GV",
+      "category_id": "GV.SC",
+      "subcategory_id": "GV.SC-03",
+      "default_severity": "CRITICAL"
+    }
+  ]
+}

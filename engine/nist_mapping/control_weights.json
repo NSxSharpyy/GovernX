@@ -1,13 +1,67 @@
 {
-  "weights_version": "1.0.0",
+  "weights_version": "1.1.0",
   "severity_scale": {
     "CRITICAL": 10.0,
     "HIGH": 7.0,
     "MEDIUM": 4.0,
     "LOW": 1.5
   },
-  "total_weighted_controls": 24,
+  "total_weighted_controls": 30,
   "controls": [
+    {
+      "check_id": "AWS_ORG_SCP_ROOT_GUARDRAILS_ENABLED",
+      "function_id": "GV",
+      "subcategory_id": "GV.OC-01",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.2,
+      "effective_weight": 12.0
+    },
+    {
+      "check_id": "AWS_CONFIG_ORG_CONFORMANCE_PACK_ACTIVE",
+      "function_id": "GV",
+      "subcategory_id": "GV.PO-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_ACCOUNT_SECURITY_CONTACT_CONFIGURED",
+      "function_id": "GV",
+      "subcategory_id": "GV.RR-02",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_IAM_ACCESS_ANALYZER_EXTERNAL_ENABLED",
+      "function_id": "GV",
+      "subcategory_id": "GV.RM-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_ORG_CLOUDTRAIL_AGGREGATION_ENABLED",
+      "function_id": "GV",
+      "subcategory_id": "GV.OV-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_VENDOR_IAM_THIRD_PARTY_EXTERNAL_ID",
+      "function_id": "GV",
+      "subcategory_id": "GV.SC-03",
+      "severity": "CRITICAL",
+      "base_weight": 10.0,
+      "breach_likelihood_multiplier": 1.15,
+      "effective_weight": 11.5
+    },
     {
       "check_id": "AWS_EC2_ASSET_TAGGING_COMPLIANCE",
       "function_id": "ID",
