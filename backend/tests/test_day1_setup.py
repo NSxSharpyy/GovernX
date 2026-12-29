@@ -815,6 +815,7 @@ def test_openapi_route_integrity(client):
         f"{EXPECTED_API_PREFIX}/pillars",
         f"{EXPECTED_API_PREFIX}/findings",
         f"{EXPECTED_API_PREFIX}/history",
+        f"{EXPECTED_API_PREFIX}/drift/{{scan_id}}",
     }
 
     assert set(paths["/"]) == {"get"}
@@ -825,6 +826,10 @@ def test_openapi_route_integrity(client):
 
     assert set(
         paths[f"{EXPECTED_API_PREFIX}/history"]
+    ) == {"get"}
+
+    assert set(
+        paths[f"{EXPECTED_API_PREFIX}/drift/{{scan_id}}"]
     ) == {"get"}
 
     assert "/redoc" not in paths

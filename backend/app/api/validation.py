@@ -1,5 +1,5 @@
 
-"""Safe request validation responses for ingestion routes."""
+"""Safe request validation responses for selected API routes."""
 
 from collections.abc import Callable, Coroutine
 from typing import Any
@@ -76,6 +76,15 @@ def sanitize_location(
 
     if not isinstance(location, (list, tuple)):
         return safe_location
+
+    # Preserve only explicitly recognized path parameters.
+    # Never return arbitrary user-controlled location values.
+    if (
+        len(location) == 2
+        and location[0] == "path"
+        and location[1] == "scan_id"
+    ):
+        return ["path", "scan_id"]
 
     if not location or location[0] != "body":
         return safe_location

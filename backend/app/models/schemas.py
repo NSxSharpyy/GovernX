@@ -12,6 +12,7 @@ from pydantic import (
     ConfigDict,
     Field,
     field_validator,
+    model_validator,
 )
 
 from app.models.models import AssetType, CheckStatus
@@ -505,3 +506,156 @@ class HistoryResponse(BaseModel):
     results: list[HistoryEntry] = Field(
         description="Historical snapshots in chronological order.",
     )
+
+
+# ==========================================================
+# Day 10 - Configuration drift response schemas
+# ==========================================================
+
+
+DriftType = Literal[
+    "newly_failed",
+    "improved",
+    "changed",
+]
+
+
+class DriftEvent(BaseModel):
+    """Represent one configuration drift event."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+    )
+
+    asset_id: int = Field(
+        gt=0,
+        description="Database identifier of the affected asset.",
+    )
+
+    asset_name: str = Field(
+        min_length=1,
+        max_length=MAX_ASSET_NAME_LENGTH,
+        description="Human-readable affected asset name.",
+    )
+
+    nist_code: str = Field(
+        min_length=1,
+        max_length=MAX_NIST_CODE_LENGTH,
+        pattern=NIST_CODE_PATTERN,
+        description="Affected NIST CSF 2.0 subcategory.",
+    )
+
+    nist_function: str = Field(
+        min_length=1,
+        max_length=50,
+        description="NIST CSF function of the affected control.",
+    )
+
+    previous_status: CheckStatus = Field(
+        strict=False,
+        description="Compliance status in the previous scan.",
+    )
+
+    current_status: CheckStatus = Field(
+        strict=False,
+        description="Compliance status in the current scan.",
+    )
+
+    drift_type: DriftType = Field(
+        description="Classification of the status transition.",
+    )
+
+    @model_validator(mode="after")
+    def validate_transition(self):
+        """Ensure the drift classification matches the statuses."""
+
+        if self.previous_status == self.current_status:
+            raise ValueError(
+                "Drift events require different statuses."
+            )
+
+        if (
+            self.previous_status == CheckStatus.PASS
+            and self.current_status == CheckStatus.FAIL
+        ):
+            expected = "newly_failed"
+
+        elif (
+            self.previous_status == CheckStatus.FAIL
+            and self.current_status == CheckStatus.PASS
+        ):
+            expected = "improved"
+
+        else:
+            expected = "changed"
+
+        if self.drift_type != expected:
+            raise ValueError(
+                "Drift classification does not match "
+                "the status transition."
+            )
+
+        return self
+
+
+class DriftResponse(BaseModel):
+    """Represent configuration drift for one historical scan."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+    )
+
+    scan_id: int = Field(
+        gt=0,
+        description="Identifier of the scan being evaluated.",
+    )
+
+    total_changes: int = Field(
+        ge=0,
+        description="Total number of detected status changes.",
+    )
+
+    newly_failed_count: int = Field(
+        ge=0,
+        description="Number of controls transitioning from pass to fail.",
+    )
+
+    events: list[DriftEvent] = Field(
+        description="Detected configuration drift events.",
+    )
+
+    @model_validator(mode="after")
+    def validate_event_counts(self):
+        """Ensure event counts and identities are consistent."""
+
+        if self.total_changes != len(self.events):
+            raise ValueError(
+                "Total changes must equal the number of events."
+            )
+
+        expected_newly_failed = sum(
+            event.drift_type == "newly_failed"
+            for event in self.events
+        )
+
+        if self.newly_failed_count != expected_newly_failed:
+            raise ValueError(
+                "Newly failed count does not match drift events."
+            )
+
+        identities = {
+            (event.asset_id, event.nist_code)
+            for event in self.events
+        }
+
+        if len(identities) != len(self.events):
+            raise ValueError(
+                "Duplicate asset and control drift events "
+                "are not permitted."
+            )
+
+        return self

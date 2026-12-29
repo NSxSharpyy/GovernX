@@ -319,9 +319,30 @@ def test_pg004_ingestion(pg_env, payload):
     assert count(factory, Asset) == 6
     assert count(factory, RawCheck) == 15
     assert count(factory, ScanHistory) == 1
-    assert count(factory, RiskMetric) == 0
+    # Day 8: every successful ingestion persists
+    # exactly one maturity scoring record.
+    assert count(factory, RiskMetric) == 1
+
+    assert type(result["maturity_tier"]) is float
+    assert 0.0 <= result["maturity_tier"] <= 4.0
 
     with factory() as db:
+
+        metric = db.scalars(
+            select(RiskMetric).where(
+                RiskMetric.scan_id == result["scan_id"]
+            )
+        ).one()
+
+        assert metric.scan_id == result["scan_id"]
+
+        assert metric.overall_maturity_tier == (
+            result["maturity_tier"]
+        )
+
+        assert metric.annualized_loss_expectancy is None
+        assert metric.value_at_risk is None
+        assert metric.computed_at is not None
 
         scan = db.get(
             ScanHistory,
