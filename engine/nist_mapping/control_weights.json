@@ -6,7 +6,7 @@
     "MEDIUM": 4.0,
     "LOW": 1.5
   },
-  "total_weighted_controls": 30,
+  "total_weighted_controls": 33,
   "controls": [
     {
       "check_id": "AWS_ORG_SCP_ROOT_GUARDRAILS_ENABLED",
@@ -273,6 +273,33 @@
       "check_id": "AWS_BACKUP_VAULT_LOCK_CONFIGURED",
       "function_id": "RC",
       "subcategory_id": "RC.CO-03",
+      "severity": "MEDIUM",
+      "base_weight": 4.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 4.0
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_PUBLIC_ACCESS",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.2,
+      "effective_weight": 8.4
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_DEFAULT_ENCRYPTION",
+      "function_id": "PR",
+      "subcategory_id": "PR.DS-01",
+      "severity": "HIGH",
+      "base_weight": 7.0,
+      "breach_likelihood_multiplier": 1.0,
+      "effective_weight": 7.0
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_INVENTORY",
+      "function_id": "ID",
+      "subcategory_id": "ID.AM-02",
       "severity": "MEDIUM",
       "base_weight": 4.0,
       "breach_likelihood_multiplier": 1.0,

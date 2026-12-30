@@ -9,7 +9,7 @@
     "RS",
     "RC"
   ],
-  "total_rules": 30,
+  "total_rules": 33,
   "rules": [
     {
       "check_id": "AWS_ORG_SCP_ROOT_GUARDRAILS_ENABLED",
@@ -279,6 +279,33 @@
       "function_id": "RC",
       "category_id": "RC.CO",
       "subcategory_id": "RC.CO-03",
+      "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_PUBLIC_ACCESS",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_DEFAULT_ENCRYPTION",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_INVENTORY",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "ID",
+      "category_id": "ID.AM",
+      "subcategory_id": "ID.AM-02",
       "default_severity": "MEDIUM"
     }
   ]

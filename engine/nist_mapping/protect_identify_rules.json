@@ -112,6 +112,33 @@
       "category_id": "PR.DS",
       "subcategory_id": "PR.DS-01",
       "default_severity": "MEDIUM"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_PUBLIC_ACCESS",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_DEFAULT_ENCRYPTION",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "PR",
+      "category_id": "PR.DS",
+      "subcategory_id": "PR.DS-01",
+      "default_severity": "HIGH"
+    },
+    {
+      "check_id": "AWS_S3_BUCKET_INVENTORY",
+      "provider": "aws",
+      "service": "S3",
+      "function_id": "ID",
+      "category_id": "ID.AM",
+      "subcategory_id": "ID.AM-02",
+      "default_severity": "MEDIUM"
     }
   ]
 }

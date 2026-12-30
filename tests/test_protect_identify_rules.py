@@ -6,7 +6,7 @@ def test_protect_identify_matrix_integrity():
     matrix = json.loads(Path("engine/nist_mapping/protect_identify_rules.json").read_text())
     sample = json.loads(Path("docs/schemas/sample_telemetry.json").read_text())
     rules = matrix["rules"]
-    assert len(rules) == 12
+    assert len(rules) == 15
     ids = [r["check_id"] for r in rules]
     assert len(ids) == len(set(ids))
     for r in rules:
