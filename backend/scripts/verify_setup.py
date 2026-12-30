@@ -597,6 +597,11 @@ def check_openapi_contract() -> None:
         "/": {"get"},
         "/health": {"get"},
         f"{settings.API_PREFIX}/ingest": {"post"},
+        f"{settings.API_PREFIX}/pillars": {"get"},
+        f"{settings.API_PREFIX}/findings": {"get"},
+        f"{settings.API_PREFIX}/history": {"get"},
+        f"{settings.API_PREFIX}/drift/{{scan_id}}": {"get"},
+        f"{settings.API_PREFIX}/gaps": {"get"},
     }
 
     actual_routes = {

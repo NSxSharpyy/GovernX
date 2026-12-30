@@ -659,3 +659,141 @@ class DriftResponse(BaseModel):
             )
 
         return self
+
+
+# ==========================================================
+# Day 11 - Gap analysis response schema
+# ==========================================================
+
+
+GapFunction = Literal[
+    "Govern",
+    "Identify",
+    "Protect",
+    "Detect",
+    "Respond",
+    "Recover",
+]
+
+
+class GapEntry(BaseModel):
+    """Current maturity gap for one NIST CSF 2.0 function."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        hide_input_in_errors=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "function": "Protect",
+                    "current_tier": 2.0,
+                    "target_tier": 4.0,
+                    "gap": 2.0,
+                    "checks_considered": 4,
+                },
+                {
+                    "function": "Respond",
+                    "current_tier": 4.0,
+                    "target_tier": 3.5,
+                    "gap": -0.5,
+                    "checks_considered": 2,
+                },
+            ]
+        },
+    )
+
+    function: GapFunction = Field(
+        description="Supported NIST CSF 2.0 function.",
+    )
+
+    current_tier: float | None = Field(
+        ge=0.0,
+        le=4.0,
+        allow_inf_nan=False,
+        description=(
+            "Current calculated maturity score, or null "
+            "when no scoreable checks are available."
+        ),
+    )
+
+    target_tier: float | None = Field(
+        ge=1.0,
+        le=4.0,
+        allow_inf_nan=False,
+        description=(
+            "Average target tier across seeded subcategories, "
+            "or null when no target profile exists."
+        ),
+    )
+
+    gap: float | None = Field(
+        ge=-3.0,
+        le=4.0,
+        allow_inf_nan=False,
+        description=(
+            "Target tier minus current tier, rounded to two "
+            "decimal places. Null when maturity or target "
+            "data is unavailable."
+        ),
+    )
+
+    checks_considered: int = Field(
+        ge=0,
+        description=(
+            "Number of latest pass and fail checks used "
+            "in the maturity calculation."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def validate_gap_consistency(self):
+        """Ensure assessment counts and gap values agree."""
+
+        if self.checks_considered == 0:
+
+            if self.current_tier is not None:
+                raise ValueError(
+                    "Current maturity must be null when "
+                    "no scoreable checks exist."
+                )
+
+            if self.gap is not None:
+                raise ValueError(
+                    "Gap must be null when no scoreable "
+                    "checks exist."
+                )
+
+            return self
+
+        if self.current_tier is None:
+            raise ValueError(
+                "Current maturity is required when "
+                "scoreable checks exist."
+            )
+
+        if self.target_tier is None:
+            raise ValueError(
+                "Target maturity is required when "
+                "scoreable checks exist."
+            )
+
+        if self.gap is None:
+            raise ValueError(
+                "Gap is required when current and target "
+                "maturity are available."
+            )
+
+        expected_gap = round(
+            self.target_tier - self.current_tier,
+            2,
+        )
+
+        if self.gap != expected_gap:
+            raise ValueError(
+                "Gap must equal target maturity minus "
+                "current maturity, rounded to two "
+                "decimal places."
+            )
+
+        return self

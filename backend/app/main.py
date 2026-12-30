@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 
 from app.api.dashboard import router as dashboard_router
 from app.api.drift import router as drift_router
+from app.api.gaps import router as gaps_router
 from app.api.history import router as history_router
 from app.api.ingest import router as ingest_router
 from app.core.config import settings
@@ -66,6 +67,13 @@ app.include_router(
 # Register versioned configuration drift endpoints.
 app.include_router(
     drift_router,
+    prefix=settings.API_PREFIX,
+)
+
+
+# Register versioned maturity gap analysis endpoints.
+app.include_router(
+    gaps_router,
     prefix=settings.API_PREFIX,
 )
 

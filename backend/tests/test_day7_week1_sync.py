@@ -686,6 +686,7 @@ def test_pg012_openapi_contracts():
         ),
         PILLARS_URL: ("get", {"200"}),
         FINDINGS_URL: ("get", {"200", "422"}),
+        "/api/v1/gaps": ("get", {"200", "500"}),
     }
 
     for path, (method, codes) in expected.items():
