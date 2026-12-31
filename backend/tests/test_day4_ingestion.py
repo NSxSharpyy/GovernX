@@ -216,7 +216,23 @@ def submit_payload(client, payload):
         "raw_check_count",
         "status",
         "maturity_tier",
+        "risk_recalculated",
+        "annualized_loss_expectancy",
+        "value_at_risk",
     }
+
+    assert type(result["risk_recalculated"]) is bool
+
+    if result["risk_recalculated"]:
+        for field in (
+            "annualized_loss_expectancy",
+            "value_at_risk",
+        ):
+            assert type(result[field]) is float
+            assert 0.0 <= result[field] < float("inf")
+    else:
+        assert result["annualized_loss_expectancy"] is None
+        assert result["value_at_risk"] is None
 
     assert type(result["maturity_tier"]) is float
     assert 0.0 <= result["maturity_tier"] <= 4.0
@@ -2947,7 +2963,30 @@ def test_day4_phase14_openapi_success_contract():
         "raw_check_count",
         "status",
         "maturity_tier",
+        "risk_recalculated",
+        "annualized_loss_expectancy",
+        "value_at_risk",
     }
+
+    risk_schema = response_schema["properties"][
+        "risk_recalculated"
+    ]
+
+    assert risk_schema["type"] == "boolean"
+    assert risk_schema["default"] is False
+
+    for field in (
+        "annualized_loss_expectancy",
+        "value_at_risk",
+    ):
+        financial_schema = response_schema["properties"][field]
+
+        assert {
+            "type": "number",
+            "minimum": 0.0,
+        } in financial_schema["anyOf"]
+
+        assert {"type": "null"} in financial_schema["anyOf"]
 
     maturity_schema = response_schema["properties"][
         "maturity_tier"

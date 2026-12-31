@@ -285,6 +285,9 @@ def test_ingest_response_serializes_maturity_tier():
         "raw_check_count": 3,
         "status": "ingested",
         "maturity_tier": 2.4,
+        "risk_recalculated": False,
+        "annualized_loss_expectancy": None,
+        "value_at_risk": None,
     }
 
 

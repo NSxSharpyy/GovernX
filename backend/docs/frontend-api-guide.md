@@ -49,6 +49,9 @@ Base URL:
 | /api/v1/pillars | GET | NIST function summaries |
 | /api/v1/findings | GET | Filterable compliance findings |
 | /api/v1/ingest | POST | Scanner result ingestion |
+| /api/v1/history | GET | Historical maturity and financial metrics |
+| /api/v1/drift/{scan_id} | GET | Configuration drift events |
+| /api/v1/gaps | GET | NIST maturity gap analysis |
 
 All dashboard API responses use JSON.
 
@@ -389,3 +392,154 @@ Backend and API Integration: Member 3
 Frontend Dashboard Integration: Member 5
 
 Project: GovernX - NIST CSF 2.0 Compliance and Risk Engine
+
+
+## 16. Day 12 Financial Risk Integration
+
+### Ingestion response fields
+
+| Field | Type | Description |
+|---|---|---|
+| scan_id | integer | Persisted scan identifier |
+| raw_check_count | integer | Number of accepted checks |
+| status | string | Successful ingestion status |
+| maturity_tier | number or null | Maturity score between 0 and 4 |
+| risk_recalculated | boolean | Whether financial risk was recalculated |
+| annualized_loss_expectancy | number or null | Synthetic ALE in USD |
+| value_at_risk | number or null | Synthetic VaR in USD |
+
+### Response without recalculation
+
+```json
+{
+  "scan_id": 1,
+  "raw_check_count": 1,
+  "status": "ingested",
+  "maturity_tier": 4.0,
+  "risk_recalculated": false,
+  "annualized_loss_expectancy": null,
+  "value_at_risk": null
+}
+```
+
+### Response with recalculation
+
+```json
+{
+  "scan_id": 2,
+  "raw_check_count": 1,
+  "status": "ingested",
+  "maturity_tier": 0.0,
+  "risk_recalculated": true,
+  "annualized_loss_expectancy": 116633.06,
+  "value_at_risk": 174562.47
+}
+```
+
+
+The examples are illustrative development responses.
+
+### Financial metric presentation
+
+- Label ALE as Annualized Loss Expectancy.
+- Label VaR as Value at Risk.
+- Display monetary values in USD.
+- Label all mock financial estimates as synthetic.
+- Display null values as Not recalculated or Unavailable.
+- Never convert null financial metrics into zero.
+- Preserve valid numeric zero values.
+- Display the scan timestamp associated with each estimate.
+- Do not present historical estimates as current live risk.
+
+### JavaScript formatting example
+
+```javascript
+export function formatRiskMetric(value) {
+  if (value === null || value === undefined) {
+    return "Not recalculated";
+  }
+
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 0
+  ) {
+    return "Unavailable";
+  }
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD"
+  }).format(value);
+}
+```
+
+
+### Historical risk retrieval
+
+    GET /api/v1/history?limit=100&offset=0
+
+```javascript
+export async function fetchHistory({
+  limit = 100,
+  offset = 0
+} = {}) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset)
+  });
+
+  const response = await fetch(
+    `${API_BASE}/api/v1/history?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `History request failed: ${response.status}`
+    );
+  }
+
+  return response.json();
+}
+```
+
+
+The history endpoint returns chronological snapshots
+with total, limit, offset and results fields.
+
+Historical records do not contain risk_recalculated.
+Use the stored financial values and their nullability
+when presenting historical metrics.
+
+Retrieve additional pages when necessary. The first
+page does not necessarily contain the latest scan.
+
+### Suggested dashboard components
+
+- Synthetic ALE summary card.
+- Synthetic VaR summary card.
+- Risk calculation timestamp.
+- Historical financial risk chart.
+- Recalculation status indicator.
+- Stale estimate warning.
+
+Financial charts should preserve missing values as gaps
+rather than replacing them with zero.
+
+### Trigger limitations
+
+Risk recalculation occurs only when the Day 10 drift
+detector identifies a newly_failed event.
+
+Improved controls do not independently trigger a new
+simulation. Consequently, a previous financial estimate
+may become stale.
+
+The initial staging scan may contain failing checks
+without producing financial risk metrics.
+
+The mock server does not represent a production
+financial risk assessment system.
+
+See [Risk Simulation Contract](risk-simulation-contract.md)
+and [History API Contract](history-api-contract.md).

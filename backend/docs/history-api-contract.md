@@ -133,8 +133,8 @@ The API exposes previously persisted maturity scores.
 
 The temporary Day 8 mock maturity scorer remains unchanged.
 
-Financial risk metrics remain nullable until populated
-by the financial risk calculation engine.
+Financial risk metrics remain nullable. Day 12 populates
+them when drift-triggered risk simulation is executed.
 
 ## Day 10 Integration
 
@@ -159,10 +159,58 @@ Tests use an isolated in-memory SQLite database.
 
 ## Known Limitations
 
-- Dedicated PostgreSQL history testing remains pending.
+- Dedicated production-scale PostgreSQL history testing remains pending.
 - Production-scale performance has not been benchmarked.
 - Offset pagination may shift during concurrent ingestion.
 - Read-only retrieval does not enforce database immutability.
 - Maturity scoring still uses the temporary mock scorer.
 - Historical financial metrics may be unavailable.
 - Existing HTTPX dependency deprecation remains unresolved.
+
+
+## Day 12 Financial Risk Integration
+
+Day 12 persists synthetic financial risk metrics in the
+existing RiskMetric record associated with each scan.
+
+The history response contract remains unchanged.
+
+| Field | Day 12 interpretation |
+|---|---|
+| annualized_loss_expectancy | Stored synthetic ALE in USD, or null |
+| value_at_risk | Stored synthetic VaR in USD, or null |
+
+Financial metrics are calculated only when ingestion
+detects a newly_failed configuration drift event.
+
+Scans without recalculation retain null financial values.
+
+Null values represent unavailable financial metrics,
+not zero financial risk.
+
+Historical records are not recalculated, overwritten
+or populated with values copied from previous scans.
+
+The history response does not include the ingestion
+risk_recalculated flag.
+
+Previously stored estimates may become stale because
+improvements do not independently trigger simulation.
+
+### Day 12 verification
+
+Six dedicated historical financial integration tests
+verify persistence, null handling, historical preservation,
+pagination, repeated recalculation and numeric zero values.
+
+The Day 12 orchestration suite passed on SQLite and
+under the dedicated PostgreSQL verification harness.
+
+Live PostgreSQL API testing also verified historical
+financial metric consistency.
+
+These checks do not establish production-scale
+history retrieval performance or concurrency guarantees.
+
+See [Risk Simulation Contract](risk-simulation-contract.md)
+for the complete financial simulation contract.

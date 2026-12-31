@@ -33,6 +33,9 @@ from app.models.schemas import (
 
 
 # MOCK / TEMPORARY - see docs/scoring-contract.md.
+from app.services.risk_orchestrator import (
+    maybe_recalculate_risk,
+)
 from app.services.mock_maturity_scorer import (
     compute_maturity_tier,
 )
@@ -396,11 +399,40 @@ def ingest_scan(
         db.flush()
 
         # Validate the response before committing.
+
+        # Day 12: Recalculate financial risk only when
+        # configuration drift identifies newly failed controls.
+        risk_metrics = maybe_recalculate_risk(
+            db,
+            scan.id,
+        )
+
+        risk_recalculated = risk_metrics is not None
+
+        if risk_metrics is not None:
+
+            risk_metric.annualized_loss_expectancy = (
+                risk_metrics["annualized_loss_expectancy"]
+            )
+
+            risk_metric.value_at_risk = (
+                risk_metrics["value_at_risk"]
+            )
+
+            db.flush()
+
         response = IngestResponse(
             scan_id=scan.id,
             raw_check_count=scan.raw_check_count,
             status="ingested",
             maturity_tier=maturity_tier,
+            risk_recalculated=risk_recalculated,
+            annualized_loss_expectancy=(
+                risk_metric.annualized_loss_expectancy
+            ),
+            value_at_risk=(
+                risk_metric.value_at_risk
+            ),
         )
 
         # The only transaction commit in this endpoint.

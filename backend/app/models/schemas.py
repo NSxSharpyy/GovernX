@@ -323,6 +323,60 @@ class IngestResponse(BaseModel):
     )
 
 
+    risk_recalculated: bool = Field(
+        default=False,
+        description=(
+            "Whether financial risk was recalculated "
+            "for this scan."
+        ),
+    )
+
+    annualized_loss_expectancy: float | None = Field(
+        default=None,
+        ge=0.0,
+        allow_inf_nan=False,
+        description=(
+            "Synthetic annualized loss expectancy "
+            "in USD, when recalculated."
+        ),
+    )
+
+    value_at_risk: float | None = Field(
+        default=None,
+        ge=0.0,
+        allow_inf_nan=False,
+        description=(
+            "Synthetic value at risk in USD, "
+            "when recalculated."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def validate_risk_consistency(self):
+        """Ensure risk metrics agree with recalculation status."""
+
+        if self.risk_recalculated:
+
+            if (
+                self.annualized_loss_expectancy is None
+                or self.value_at_risk is None
+            ):
+                raise ValueError(
+                    "Recalculated risk requires both metrics."
+                )
+
+        elif (
+            self.annualized_loss_expectancy is not None
+            or self.value_at_risk is not None
+        ):
+            raise ValueError(
+                "Risk metrics require risk recalculation."
+            )
+
+        return self
+
+
+
 # ==========================================================
 # Day 5 - Dashboard response schemas
 # ==========================================================

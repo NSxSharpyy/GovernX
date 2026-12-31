@@ -10,8 +10,9 @@ The backend validates incoming data, resolves asset
 identities, associates checks with seeded NIST CSF 2.0
 subcategories, and stores each scan atomically.
 
-Risk scoring and financial risk calculations are outside
-the Day 4 ingestion scope.
+Day 8 introduced maturity scoring. Day 12 extends ingestion
+with drift-triggered synthetic financial risk simulation.
+Both operations execute within the ingestion transaction.
 
 ## 2. Ownership and Contract Status
 
@@ -315,7 +316,21 @@ Concurrent ingestion is outside the verified Day 4 scope.
 | details | raw_checks.details |
 | Backend UTC timestamp | raw_checks.checked_at |
 
-The endpoint must not insert or modify risk_metrics.
+### Risk Metrics
+
+| Generated value | Database column |
+|---|---|
+| Generated scan identifier | risk_metrics.scan_id |
+| Calculated maturity tier | risk_metrics.overall_maturity_tier |
+| Synthetic ALE | risk_metrics.annualized_loss_expectancy |
+| Synthetic VaR | risk_metrics.value_at_risk |
+
+Each successful ingestion creates one RiskMetric record.
+
+Financial metrics remain null unless simulation is triggered.
+Existing historical metrics are not modified.
+
+No additional database migration is required.
 
 ## 12. Transaction Management
 
@@ -329,9 +344,16 @@ The ingestion process must:
 4. Resolve or create referenced assets.
 5. Create the associated RawCheck records.
 6. Set the scan raw_check_count.
-7. Flush pending database changes as required.
-8. Commit the complete transaction once.
-9. Return the successful response.
+7. Calculate the maturity tier.
+8. Create the RiskMetric record.
+9. Flush pending database changes.
+10. Evaluate configuration drift.
+11. Load current failing controls if simulation is triggered.
+12. Calculate and validate financial risk metrics when triggered.
+13. Persist financial metrics when recalculated.
+14. Validate the ingestion response.
+15. Commit the complete transaction once.
+16. Return the successful response.
 
 Any error before a successful commit must trigger
 rollback of all pending ingestion changes.
@@ -372,7 +394,11 @@ Response example:
 {
   "scan_id": 1,
   "raw_check_count": 1,
-  "status": "ingested"
+  "status": "ingested",
+  "maturity_tier": 4.0,
+  "risk_recalculated": false,
+  "annualized_loss_expectancy": null,
+  "value_at_risk": null
 }
 ```
 
@@ -381,6 +407,18 @@ Response example:
 | scan_id | integer | Generated scan identifier |
 | raw_check_count | integer | Number of persisted checks |
 | status | string | Literal value ingested |
+| maturity_tier | number or null | Calculated maturity between 0 and 4 |
+| risk_recalculated | boolean | Whether financial risk was recalculated |
+| annualized_loss_expectancy | number or null | Synthetic ALE in USD |
+| value_at_risk | number or null | Synthetic VaR in USD |
+
+When risk_recalculated is true, both financial metrics
+must contain finite, non-negative numeric values.
+
+When risk_recalculated is false, both financial metrics
+must be null. Null does not represent zero financial risk.
+
+The response example is illustrative.
 
 The response must be returned only after a successful
 database commit.
@@ -526,7 +564,9 @@ Tests must cover:
 - Timestamp generation.
 - Repeated request behavior.
 - Preservation of existing database records.
-- No unintended risk metric creation.
+- Exactly one RiskMetric record per successful ingestion.
+- Correct conditional financial risk persistence.
+- Rollback when risk simulation or validation fails.
 
 Existing Day 1-3 regression tests must continue to pass.
 
@@ -671,7 +711,7 @@ Production deployment requires additional controls, including:
 - Rate limiting and replay protection.
 - Database-enforced composite asset uniqueness.
 - Concurrent ingestion verification.
-- PostgreSQL integration testing.
+- Production-scale PostgreSQL and concurrency testing.
 - Monitoring and operational security review.
 
 Repeated submissions create new scan records. The ingestion endpoint does not currently provide idempotency guarantees.
@@ -679,3 +719,69 @@ Repeated submissions create new scan records. The ingestion endpoint does not cu
 The existing Starlette TestClient deprecation warning remains documented. Dependency versions are retained to preserve the verified development environment.
 
 The endpoint must remain restricted to controlled development environments until the required production security controls are implemented.
+
+
+## 23. Day 12 Financial Risk Integration
+
+### Trigger conditions
+
+Financial risk is recalculated only when the existing
+Day 10 drift detector identifies at least one newly_failed
+event between the current scan and its immediate predecessor.
+
+Initial scans, unchanged failures, improved controls and
+newly observed controls without a matching previous check
+do not independently trigger simulation.
+
+The simulator runs once per qualifying ingestion.
+
+### Simulation input
+
+The risk orchestrator uses the latest failing checks
+across all observed assets and NIST subcategories.
+
+Historical failures superseded by newer non-failing
+observations are excluded.
+
+### Example recalculated response
+
+```json
+{
+  "scan_id": 2,
+  "raw_check_count": 1,
+  "status": "ingested",
+  "maturity_tier": 0.0,
+  "risk_recalculated": true,
+  "annualized_loss_expectancy": 116633.06,
+  "value_at_risk": 174562.47
+}
+```
+
+
+These financial values are synthetic development estimates.
+
+### Transaction and error behaviour
+
+Risk calculation executes before the ingestion commit.
+
+Simulation failures, invalid simulation outputs and
+risk orchestration failures cause an attempted rollback
+and a sanitized HTTP 500 response.
+
+The risk orchestrator does not independently commit
+or roll back the database transaction.
+
+### Integration status
+
+The Day 12 implementation has been validated using
+isolated SQLite and PostgreSQL databases.
+
+Scanner provider confirmation remains pending.
+
+The production Member 4 financial engine is not yet integrated.
+
+Concurrent ingestion, production-scale performance and
+database-level commit failure injection remain unverified.
+
+See [Risk Simulation Contract](risk-simulation-contract.md)
+for the complete simulator interface and limitations.

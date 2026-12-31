@@ -16,7 +16,7 @@ and security controls.
 
 ## Development Status
 
-**Current milestone:** Day 4 - Transactional Scanner Ingestion API
+**Current milestone:** Day 12 - Drift-Triggered Financial Risk Integration
 
 **Application version:** 0.1.0
 
@@ -1363,7 +1363,7 @@ The ingestion transaction:
 
 Failures before successful commit trigger an attempted rollback.
 
-The current implementation does not calculate maturity scores or financial risk metrics during ingestion.
+The original Day 4 implementation did not calculate maturity scores or financial risk metrics during ingestion. Day 8 introduced maturity scoring, and Day 12 introduced drift-triggered synthetic financial risk simulation.
 
 ### Timestamp Handling
 
@@ -1624,3 +1624,98 @@ returns a pass rate of 0.0.
 - Existing Starlette dependency deprecation warning: 1.
 
 No additional dependencies or database migrations were required.
+
+
+## Day 12 - Drift-Triggered Financial Risk Integration
+
+### Current Backend Capabilities
+
+| Day | Implementation |
+|---|---|
+| 1 | FastAPI application foundation |
+| 2 | Database schema and ORM foundation |
+| 3 | NIST matrix seeding |
+| 4 | Transactional scanner ingestion |
+| 5 | Pillar and findings APIs |
+| 6 | Mock server and frontend staging dataset |
+| 7 | PostgreSQL integration |
+| 8 | Maturity scoring |
+| 9 | Historical scan and risk metrics |
+| 10 | Configuration drift detection |
+| 11 | NIST maturity gap analysis |
+| 12 | Drift-triggered financial risk simulation |
+
+### Current API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | / | Application information |
+| GET | /health | Application health |
+| POST | /api/v1/ingest | Transactional scanner ingestion |
+| GET | /api/v1/pillars | Compliance summaries |
+| GET | /api/v1/findings | Latest compliance findings |
+| GET | /api/v1/history | Historical scan and risk metrics |
+| GET | /api/v1/drift/{scan_id} | Configuration drift |
+| GET | /api/v1/gaps | NIST maturity gap analysis |
+
+### Financial Risk Integration
+
+Day 12 connects the existing drift detector to a deterministic
+mock Monte Carlo financial risk simulator.
+
+The simulator runs once per qualifying ingestion when at
+least one newly_failed drift event is detected.
+
+Simulation input includes the latest failing controls
+across all observed assets and NIST subcategories.
+
+Financial results are persisted in the existing RiskMetric
+record before the ingestion transaction commits.
+
+The ingestion response exposes three additional fields:
+
+- risk_recalculated
+- annualized_loss_expectancy
+- value_at_risk
+
+Financial metrics are synthetic USD estimates.
+
+Null financial metrics indicate that risk was not recalculated,
+rather than indicating zero financial risk.
+
+### Day 12 Verification Results
+
+| Verification | Result |
+|---|---|
+| Unique automated tests passed across runs | 1097 |
+| New Day 12 tests | 157 passed |
+| Simulator unit tests | 101 passed |
+| Orchestration and schema tests | 56 passed |
+| PostgreSQL-dependent Day 12 tests | 48 passed |
+| Transaction safety tests | 20 passed |
+| Live ingestion requests | 106 successful |
+| Sequential benchmark requests | 100 successful |
+| Overall benchmark p95 | 35.587 ms |
+| Dependencies audited | 36 |
+| Known vulnerabilities detected | 0 |
+| Additional database migrations | None |
+
+### Integration Limitations
+
+- The financial simulator is a development mock.
+- Production Member 4 integration remains pending.
+- Improvements do not independently trigger recalculation.
+- Historical financial estimates may become stale.
+- Concurrent ingestion remains unverified.
+- Production-scale performance remains unverified.
+- Database-level commit failure injection remains untested.
+- Dependency auditing does not establish complete application security.
+- The backend remains restricted to controlled development environments.
+
+### Day 12 Documentation
+
+- [Risk Simulation Contract](docs/risk-simulation-contract.md)
+- [Ingestion API Contract](docs/ingestion-contract.md)
+- [Frontend API Guide](docs/frontend-api-guide.md)
+- [History API Contract](docs/history-api-contract.md)
+- [Day 12 Release Sign-off](docs/day12-signoff.md)
