@@ -1,0 +1,56 @@
+[
+  {
+    "endpoint": "/api/v1/pillars",
+    "before_p95_ms": 265.102,
+    "after_p95_ms": 10.491,
+    "reduction_percent": 96.04,
+    "speedup": 25.27,
+    "target_pass": true,
+    "response_equivalent": true
+  },
+  {
+    "endpoint": "/api/v1/findings",
+    "before_p95_ms": 640.206,
+    "after_p95_ms": 103.855,
+    "reduction_percent": 83.78,
+    "speedup": 6.16,
+    "target_pass": false,
+    "response_equivalent": true
+  },
+  {
+    "endpoint": "/api/v1/findings?status=fail",
+    "before_p95_ms": 456.224,
+    "after_p95_ms": 87.438,
+    "reduction_percent": 80.83,
+    "speedup": 5.22,
+    "target_pass": true,
+    "response_equivalent": true
+  },
+  {
+    "endpoint": "/api/v1/gaps",
+    "before_p95_ms": 488.033,
+    "after_p95_ms": 33.588,
+    "reduction_percent": 93.12,
+    "speedup": 14.53,
+    "target_pass": true,
+    "response_equivalent": true
+  },
+  {
+    "endpoint": "/api/v1/history",
+    "before_p95_ms": 9.85,
+    "after_p95_ms": 6.914,
+    "reduction_percent": 29.81,
+    "speedup": 1.42,
+    "target_pass": true,
+    "response_equivalent": true
+  },
+  {
+    "endpoint": "/api/v1/drift/20",
+    "before_p95_ms": 212.195,
+    "after_p95_ms": 139.28,
+    "reduction_percent": 34.36,
+    "speedup": 1.52,
+    "target_pass": false,
+    "response_equivalent": true
+  }
+]

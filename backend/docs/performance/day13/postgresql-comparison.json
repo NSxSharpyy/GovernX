@@ -1,0 +1,38 @@
+[
+  {
+    "endpoint": "/api/v1/pillars",
+    "postgresql_p95_ms": 4.024,
+    "response_equivalent": true,
+    "target_pass": true
+  },
+  {
+    "endpoint": "/api/v1/findings",
+    "postgresql_p95_ms": 207.4,
+    "response_equivalent": true,
+    "target_pass": false
+  },
+  {
+    "endpoint": "/api/v1/findings?status=fail",
+    "postgresql_p95_ms": 307.001,
+    "response_equivalent": true,
+    "target_pass": false
+  },
+  {
+    "endpoint": "/api/v1/gaps",
+    "postgresql_p95_ms": 233.231,
+    "response_equivalent": true,
+    "target_pass": false
+  },
+  {
+    "endpoint": "/api/v1/history",
+    "postgresql_p95_ms": 14.441,
+    "response_equivalent": true,
+    "target_pass": true
+  },
+  {
+    "endpoint": "/api/v1/drift/20",
+    "postgresql_p95_ms": 345.835,
+    "response_equivalent": true,
+    "target_pass": false
+  }
+]

@@ -12,6 +12,8 @@ from fastapi import (
     status,
 )
 
+from fastapi.responses import Response
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -19,7 +21,6 @@ from app.api.validation import SafeValidationRoute
 from app.db.session import get_db
 
 from app.models.schemas import (
-    DriftEvent,
     DriftResponse,
 )
 
@@ -156,7 +157,7 @@ def get_drift(
         Session,
         Depends(get_db),
     ],
-) -> DriftResponse:
+) -> Response:
     """Retrieve validated configuration drift events."""
 
     try:
@@ -165,21 +166,19 @@ def get_drift(
             scan_id,
         )
 
-        events = [
-            DriftEvent.model_validate(record)
-            for record in records
-        ]
-
-        newly_failed_count = sum(
-            event.drift_type == "newly_failed"
-            for event in events
+        response = DriftResponse(
+            scan_id=scan_id,
+            total_changes=len(records),
+            newly_failed_count=sum(
+                record["drift_type"] == "newly_failed"
+                for record in records
+            ),
+            events=records,
         )
 
-        return DriftResponse(
-            scan_id=scan_id,
-            total_changes=len(events),
-            newly_failed_count=newly_failed_count,
-            events=events,
+        return Response(
+            content=response.model_dump_json(),
+            media_type="application/json",
         )
 
     except ScanNotFoundError:

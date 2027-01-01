@@ -66,7 +66,7 @@ def get_current_failing_controls(
         )
         .where(
             RawCheck.id.in_(
-                latest_raw_check_ids_statement()
+                latest_raw_check_ids_statement(db)
             ),
             RawCheck.status == CheckStatus.FAIL,
         )

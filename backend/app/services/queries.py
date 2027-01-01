@@ -1,7 +1,7 @@
 """Shared database queries for current compliance status."""
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.models.models import RawCheck
 
@@ -27,14 +27,61 @@ def latest_raw_checks_subquery():
     )
 
 
-def latest_raw_check_ids_statement():
-    """Return a SQL statement selecting only current check IDs."""
+def latest_raw_check_ids_statement(
+    db: Session | None = None,
+):
+    """Select the latest check for each asset/subcategory pair.
 
-    ranked = latest_raw_checks_subquery()
+    PostgreSQL uses native DISTINCT ON with the ordered
+    composite index. SQLite retains indexed correlated
+    lookups. Both preserve deterministic recency ordering.
+    """
 
-    return select(ranked.c.check_id).where(
-        ranked.c.row_rank == 1
+    if (
+        db is not None
+        and db.get_bind().dialect.name == "postgresql"
+    ):
+        return (
+            select(RawCheck.id.label("check_id"))
+            .distinct(
+                RawCheck.asset_id,
+                RawCheck.subcategory_id,
+            )
+            .order_by(
+                RawCheck.asset_id,
+                RawCheck.subcategory_id,
+                RawCheck.checked_at.desc(),
+                RawCheck.id.desc(),
+            )
+        )
+
+    pairs = (
+        select(
+            RawCheck.asset_id.label("asset_id"),
+            RawCheck.subcategory_id.label("subcategory_id"),
+        )
+        .distinct()
+        .subquery("raw_check_pairs")
     )
+
+    candidate = aliased(RawCheck, name="latest_candidate")
+
+    latest_id = (
+        select(candidate.id)
+        .where(
+            candidate.asset_id == pairs.c.asset_id,
+            candidate.subcategory_id == pairs.c.subcategory_id,
+        )
+        .order_by(
+            candidate.checked_at.desc(),
+            candidate.id.desc(),
+        )
+        .limit(1)
+        .correlate(pairs)
+        .scalar_subquery()
+    )
+
+    return select(latest_id.label("check_id")).select_from(pairs)
 
 
 def latest_raw_check_ids(db: Session) -> list[int]:
@@ -42,6 +89,6 @@ def latest_raw_check_ids(db: Session) -> list[int]:
 
     return list(
         db.scalars(
-            latest_raw_check_ids_statement()
+            latest_raw_check_ids_statement(db)
         ).all()
     )

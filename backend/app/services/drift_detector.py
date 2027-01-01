@@ -3,7 +3,7 @@
 from typing import Literal, TypedDict
 
 from sqlalchemy import and_, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.models.models import (
     Asset,
@@ -176,67 +176,250 @@ def detect_drift(
     if previous_scan is None:
         return []
 
-    current = latest_scan_checks_subquery(
-        scan.id,
-        "current_ranked_checks",
-    )
+    dialect = db.get_bind().dialect.name
 
-    previous = latest_scan_checks_subquery(
-        previous_scan.id,
-        "previous_ranked_checks",
-    )
+    if dialect == "postgresql":
+        def latest_for_scan(scan_id, name):
+            return (
+                select(
+                    RawCheck.asset_id.label("asset_id"),
+                    RawCheck.subcategory_id.label("subcategory_id"),
+                    RawCheck.status.label("check_status"),
+                )
+                .where(RawCheck.scan_id == scan_id)
+                .distinct(
+                    RawCheck.asset_id,
+                    RawCheck.subcategory_id,
+                )
+                .order_by(
+                    RawCheck.asset_id,
+                    RawCheck.subcategory_id,
+                    RawCheck.checked_at.desc(),
+                    RawCheck.id.desc(),
+                )
+                .subquery(name)
+            )
 
-    statement = (
-        select(
-            current.c.asset_id.label("asset_id"),
-            Asset.name.label("asset_name"),
-            NISTSubcategory.code.label("nist_code"),
-            NISTSubcategory.function.label("nist_function"),
-            previous.c.check_status.label("previous_status"),
-            current.c.check_status.label("current_status"),
+        current = latest_for_scan(
+            scan.id, "current_latest"
         )
-        .select_from(current)
-        .join(
-            previous,
-            and_(
-                current.c.asset_id == previous.c.asset_id,
-                current.c.subcategory_id
-                == previous.c.subcategory_id,
-            ),
+
+        previous = latest_for_scan(
+            previous_scan.id, "previous_latest"
         )
-        .join(
-            Asset,
-            Asset.id == current.c.asset_id,
+
+        statement = (
+            select(
+                current.c.asset_id.label("asset_id"),
+                Asset.name.label("asset_name"),
+                NISTSubcategory.code.label("nist_code"),
+                NISTSubcategory.function.label("nist_function"),
+                previous.c.check_status.label("previous_status"),
+                current.c.check_status.label("current_status"),
+            )
+            .select_from(current)
+            .join(
+                previous,
+                and_(
+                    previous.c.asset_id == current.c.asset_id,
+                    previous.c.subcategory_id
+                    == current.c.subcategory_id,
+                ),
+            )
+            .join(
+                Asset,
+                Asset.id == current.c.asset_id,
+            )
+            .join(
+                NISTSubcategory,
+                NISTSubcategory.id == current.c.subcategory_id,
+            )
+            .where(
+                current.c.check_status != previous.c.check_status,
+            )
+            .order_by(
+                current.c.asset_id.asc(),
+                NISTSubcategory.code.asc(),
+                current.c.subcategory_id.asc(),
+            )
         )
-        .join(
-            NISTSubcategory,
-            NISTSubcategory.id == current.c.subcategory_id,
+
+    elif dialect == "sqlite":
+        current = aliased(RawCheck, name="current_check")
+        previous = aliased(RawCheck, name="previous_check")
+
+        current_candidate = aliased(
+            RawCheck,
+            name="current_candidate",
         )
-        .where(
-            current.c.row_rank == 1,
-            previous.c.row_rank == 1,
-            current.c.check_status != previous.c.check_status,
+
+        previous_candidate = aliased(
+            RawCheck,
+            name="previous_candidate",
         )
-        .order_by(
-            current.c.asset_id.asc(),
-            NISTSubcategory.code.asc(),
-            current.c.subcategory_id.asc(),
+
+        latest_current_id = (
+            select(current_candidate.id)
+            .where(
+                current_candidate.scan_id == scan.id,
+                current_candidate.asset_id == current.asset_id,
+                current_candidate.subcategory_id
+                == current.subcategory_id,
+            )
+            .order_by(
+                current_candidate.checked_at.desc(),
+                current_candidate.id.desc(),
+            )
+            .limit(1)
+            .correlate(current)
+            .scalar_subquery()
         )
-    )
+
+        latest_previous_id = (
+            select(previous_candidate.id)
+            .where(
+                previous_candidate.scan_id == previous_scan.id,
+                previous_candidate.asset_id == current.asset_id,
+                previous_candidate.subcategory_id
+                == current.subcategory_id,
+            )
+            .order_by(
+                previous_candidate.checked_at.desc(),
+                previous_candidate.id.desc(),
+            )
+            .limit(1)
+            .correlate(current)
+            .scalar_subquery()
+        )
+
+        statement = (
+            select(
+                current.asset_id.label("asset_id"),
+                Asset.name.label("asset_name"),
+                NISTSubcategory.code.label("nist_code"),
+                NISTSubcategory.function.label("nist_function"),
+                previous.status.label("previous_status"),
+                current.status.label("current_status"),
+            )
+            .select_from(current)
+            .join(
+                previous,
+                previous.id == latest_previous_id,
+            )
+            .join(
+                Asset,
+                Asset.id == current.asset_id,
+            )
+            .join(
+                NISTSubcategory,
+                NISTSubcategory.id == current.subcategory_id,
+            )
+            .where(
+                current.scan_id == scan.id,
+                current.id == latest_current_id,
+                current.status != previous.status,
+            )
+            .order_by(
+                current.asset_id.asc(),
+                NISTSubcategory.code.asc(),
+                current.subcategory_id.asc(),
+            )
+        )
+
+    else:
+        current = aliased(RawCheck, name="current_check")
+        previous = aliased(RawCheck, name="previous_check")
+
+        current_candidate = aliased(
+            RawCheck,
+            name="current_candidate",
+        )
+
+        previous_candidate = aliased(
+            RawCheck,
+            name="previous_candidate",
+        )
+
+        latest_current_id = (
+            select(current_candidate.id)
+            .where(
+                current_candidate.scan_id == scan.id,
+                current_candidate.asset_id == current.asset_id,
+                current_candidate.subcategory_id
+                == current.subcategory_id,
+            )
+            .order_by(
+                current_candidate.checked_at.desc(),
+                current_candidate.id.desc(),
+            )
+            .limit(1)
+            .correlate(current)
+            .scalar_subquery()
+        )
+
+        latest_previous_id = (
+            select(previous_candidate.id)
+            .where(
+                previous_candidate.scan_id == previous_scan.id,
+                previous_candidate.asset_id == current.asset_id,
+                previous_candidate.subcategory_id
+                == current.subcategory_id,
+            )
+            .order_by(
+                previous_candidate.checked_at.desc(),
+                previous_candidate.id.desc(),
+            )
+            .limit(1)
+            .correlate(current)
+            .scalar_subquery()
+        )
+
+        statement = (
+            select(
+                current.asset_id.label("asset_id"),
+                Asset.name.label("asset_name"),
+                NISTSubcategory.code.label("nist_code"),
+                NISTSubcategory.function.label("nist_function"),
+                previous.status.label("previous_status"),
+                current.status.label("current_status"),
+            )
+            .select_from(current)
+            .join(
+                previous,
+                previous.id == latest_previous_id,
+            )
+            .join(
+                Asset,
+                Asset.id == current.asset_id,
+            )
+            .join(
+                NISTSubcategory,
+                NISTSubcategory.id == current.subcategory_id,
+            )
+            .where(
+                current.scan_id == scan.id,
+                current.id == latest_current_id,
+                current.status != previous.status,
+            )
+            .order_by(
+                current.asset_id.asc(),
+                NISTSubcategory.code.asc(),
+                current.subcategory_id.asc(),
+            )
+        )
 
     records = db.execute(statement).all()
 
     events: list[DriftEventRecord] = []
 
-    for record in records:
-
-        previous_status = CheckStatus(
-            record.previous_status
-        )
-
-        current_status = CheckStatus(
-            record.current_status
-        )
+    for (
+        asset_id,
+        asset_name,
+        nist_code,
+        nist_function,
+        previous_status,
+        current_status,
+    ) in records:
 
         drift_type = classify_transition(
             previous_status,
@@ -247,10 +430,10 @@ def detect_drift(
             continue
 
         events.append({
-            "asset_id": record.asset_id,
-            "asset_name": record.asset_name,
-            "nist_code": record.nist_code,
-            "nist_function": record.nist_function,
+            "asset_id": asset_id,
+            "asset_name": asset_name,
+            "nist_code": nist_code,
+            "nist_function": nist_function,
             "previous_status": previous_status.value,
             "current_status": current_status.value,
             "drift_type": drift_type,

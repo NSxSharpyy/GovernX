@@ -39,6 +39,7 @@ from app.services.risk_orchestrator import (
 from app.services.mock_maturity_scorer import (
     compute_maturity_tier,
 )
+from app.services.pillars_cache import pillars_cache
 
 
 logger = logging.getLogger(__name__)
@@ -437,6 +438,9 @@ def ingest_scan(
 
         # The only transaction commit in this endpoint.
         db.commit()
+
+        # Invalidate only after successful persistence.
+        pillars_cache.invalidate()
 
         return response
 

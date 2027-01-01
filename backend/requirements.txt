@@ -24,3 +24,5 @@ alembic==1.13.3
 
 # Day 7 - PostgreSQL database connectivity
 psycopg2-binary==2.9.9
+
+cachetools==5.5.0

@@ -1,0 +1,91 @@
+{
+  "sqlite": {
+    "passed": 5,
+    "total": 6,
+    "comparisons": [
+      {
+        "endpoint": "/api/v1/pillars",
+        "p95_ms": 4.473,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/findings",
+        "p95_ms": 53.273,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/findings?status=fail",
+        "p95_ms": 45.51,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/gaps",
+        "p95_ms": 49.576,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/history",
+        "p95_ms": 7.716,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/drift/20",
+        "p95_ms": 128.337,
+        "target_pass": false,
+        "response_identical": true
+      }
+    ]
+  },
+  "postgresql": {
+    "passed": 5,
+    "total": 6,
+    "comparisons": [
+      {
+        "endpoint": "/api/v1/pillars",
+        "p95_ms": 3.0,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/findings",
+        "p95_ms": 78.466,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/findings?status=fail",
+        "p95_ms": 57.686,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/gaps",
+        "p95_ms": 56.477,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/history",
+        "p95_ms": 6.728,
+        "target_pass": true,
+        "response_identical": true
+      },
+      {
+        "endpoint": "/api/v1/drift/20",
+        "p95_ms": 116.799,
+        "target_pass": false,
+        "response_identical": true
+      }
+    ]
+  },
+  "overall": {
+    "passed": 10,
+    "total": 12,
+    "all_targets_met": false
+  }
+}

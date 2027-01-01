@@ -3,11 +3,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import case, func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import case, func, select, true
+from sqlalchemy.orm import Session
 
 from app.api.validation import SafeValidationRoute
-from app.db.session import get_db
+from app.db.session import engine, get_db
+from app.services.pillars_cache import pillars_cache
 from app.models.models import (
     Asset,
     CheckStatus,
@@ -44,6 +45,24 @@ def get_pillars(
     db: Annotated[Session, Depends(get_db)],
 ) -> list[PillarSummary]:
     """Aggregate the latest compliance checks by NIST function."""
+
+    bind = db.get_bind()
+
+    cache_enabled = (
+        bind is engine
+        and not db.in_transaction()
+        and not db.new
+        and not db.dirty
+        and not db.deleted
+    )
+
+    generation = None
+
+    if cache_enabled:
+        cached, generation = pillars_cache.lookup(bind)
+
+        if cached is not None:
+            return cached
 
     statement = (
         select(
@@ -85,7 +104,7 @@ def get_pillars(
         )
         .where(
             RawCheck.id.in_(
-                latest_raw_check_ids_statement()
+                latest_raw_check_ids_statement(db)
             )
         )
         .group_by(NISTSubcategory.function)
@@ -115,6 +134,13 @@ def get_pillars(
                 total=row.total,
                 pass_rate=pass_rate,
             )
+        )
+
+    if cache_enabled:
+        pillars_cache.store(
+            bind,
+            summaries,
+            generation,
         )
 
     return summaries
@@ -153,8 +179,28 @@ def get_findings(
 ) -> FindingsPage:
     """Return filtered and paginated current findings."""
 
-    statement = (
-        select(RawCheck)
+    dialect = db.get_bind().dialect.name
+
+    latest = latest_raw_check_ids_statement(db).cte(
+        "latest_checks"
+    )
+
+    if dialect in {"sqlite", "postgresql"}:
+        latest = latest.prefix_with(
+            "MATERIALIZED",
+            dialect=dialect,
+        )
+
+    matching_statement = (
+        select(
+            RawCheck.id.label("check_id"),
+            RawCheck.checked_at.label("checked_at"),
+        )
+        .select_from(latest)
+        .join(
+            RawCheck,
+            RawCheck.id == latest.c.check_id,
+        )
         .join(
             Asset,
             RawCheck.asset_id == Asset.id,
@@ -163,63 +209,106 @@ def get_findings(
             NISTSubcategory,
             RawCheck.subcategory_id == NISTSubcategory.id,
         )
-        .where(
-            RawCheck.id.in_(
-                latest_raw_check_ids_statement()
-            )
-        )
     )
 
     if status is not None:
-        statement = statement.where(
+        matching_statement = matching_statement.where(
             RawCheck.status == status
         )
 
     if function is not None:
-        statement = statement.where(
+        matching_statement = matching_statement.where(
             NISTSubcategory.function == function
         )
 
     if asset_external_id is not None:
-        statement = statement.where(
+        matching_statement = matching_statement.where(
             Asset.external_id == asset_external_id
         )
 
-    count_statement = select(func.count()).select_from(
-        statement.subquery()
+    matching = matching_statement.cte(
+        "matching_checks"
     )
 
-    total = db.scalar(count_statement) or 0
+    if dialect in {"sqlite", "postgresql"}:
+        matching = matching.prefix_with(
+            "MATERIALIZED",
+            dialect=dialect,
+        )
 
-    page_statement = (
-        statement
-        .options(
-            joinedload(RawCheck.asset),
-            joinedload(RawCheck.subcategory),
+    totals = (
+        select(
+            func.count().label("total")
+        )
+        .select_from(matching)
+        .cte("finding_totals")
+    )
+
+    page = (
+        select(
+            matching.c.check_id,
+            matching.c.checked_at,
         )
         .order_by(
-            RawCheck.checked_at.desc(),
-            RawCheck.id.desc(),
+            matching.c.checked_at.desc(),
+            matching.c.check_id.desc(),
         )
         .offset(offset)
         .limit(limit)
+        .cte("finding_page")
     )
 
-    rows = db.scalars(page_statement).all()
+    statement = (
+        select(
+            totals.c.total,
+            RawCheck.id.label("check_id"),
+            Asset.name.label("asset_name"),
+            Asset.external_id.label("asset_external_id"),
+            Asset.asset_type.label("asset_type"),
+            NISTSubcategory.code.label("nist_code"),
+            NISTSubcategory.function.label("nist_function"),
+            RawCheck.status.label("status"),
+            RawCheck.details.label("details"),
+            RawCheck.checked_at.label("checked_at"),
+        )
+        .select_from(totals)
+        .outerjoin(page, true())
+        .outerjoin(
+            RawCheck,
+            RawCheck.id == page.c.check_id,
+        )
+        .outerjoin(
+            Asset,
+            RawCheck.asset_id == Asset.id,
+        )
+        .outerjoin(
+            NISTSubcategory,
+            RawCheck.subcategory_id == NISTSubcategory.id,
+        )
+        .order_by(
+            page.c.checked_at.desc(),
+            page.c.check_id.desc(),
+        )
+    )
+
+    rows = db.execute(statement).all()
+
+    total = rows[0].total if rows else 0
 
     results = [
         FindingOut(
-            id=check.id,
-            asset_name=check.asset.name,
-            asset_external_id=check.asset.external_id,
-            asset_type=check.asset.asset_type,
-            nist_code=check.subcategory.code,
-            nist_function=check.subcategory.function,
-            status=check.status,
-            details=check.details,
-            checked_at=check.checked_at,
+            id=row.check_id,
+            asset_name=row.asset_name,
+            asset_external_id=row.asset_external_id,
+            asset_type=row.asset_type,
+            nist_code=row.nist_code,
+            nist_function=row.nist_function,
+            status=row.status,
+            details=row.details,
+            checked_at=row.checked_at,
         )
-        for check in rows
+        for row in rows
+        if row.check_id is not None
     ]
 
     return FindingsPage(

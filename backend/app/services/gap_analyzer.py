@@ -9,7 +9,7 @@ import math
 
 from typing import get_args
 
-from sqlalchemy import and_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.models import (
@@ -56,23 +56,38 @@ def load_gap_inputs(
         for function in NIST_FUNCTIONS
     }
 
+    # Aggregate latest checks before joining target profiles.
+    latest_counts = (
+        select(
+            RawCheck.subcategory_id.label("subcategory_id"),
+            RawCheck.status.label("check_status"),
+            func.count(RawCheck.id).label("check_count"),
+        )
+        .where(
+            RawCheck.id.in_(
+                latest_raw_check_ids_statement(db)
+            )
+        )
+        .group_by(
+            RawCheck.subcategory_id,
+            RawCheck.status,
+        )
+        .subquery("latest_check_counts")
+    )
+
     statement = (
         select(
             NISTSubcategory.id,
             NISTSubcategory.function,
             NISTSubcategory.target_tier,
-            RawCheck.status,
+            latest_counts.c.check_status,
+            latest_counts.c.check_count,
         )
         .select_from(NISTSubcategory)
         .outerjoin(
-            RawCheck,
-            and_(
-                RawCheck.subcategory_id
-                == NISTSubcategory.id,
-                RawCheck.id.in_(
-                    latest_raw_check_ids_statement()
-                ),
-            ),
+            latest_counts,
+            latest_counts.c.subcategory_id
+            == NISTSubcategory.id,
         )
     )
 
@@ -81,6 +96,7 @@ def load_gap_inputs(
         function,
         target_tier,
         check_status,
+        check_count,
     ) in db.execute(statement):
 
         if function not in FUNCTION_ORDER:
@@ -113,10 +129,13 @@ def load_gap_inputs(
         if status_value not in SCOREABLE_STATUSES:
             continue
 
-        grouped_checks[function].append({
-            "status": status_value,
-            "target_tier": target_tier,
-        })
+        grouped_checks[function].extend(
+            {
+                "status": status_value,
+                "target_tier": target_tier,
+            }
+            for _ in range(check_count)
+        )
 
     targets = {}
 

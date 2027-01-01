@@ -10,6 +10,7 @@ from sqlalchemy import (
     Enum as SQLAlchemyEnum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -272,6 +273,24 @@ class RawCheck(Base):
     scan = relationship(
         "ScanHistory",
         back_populates="raw_checks",
+    )
+
+    __table_args__ = (
+        Index(
+            "ix_raw_checks_latest",
+            asset_id,
+            subcategory_id,
+            checked_at.desc(),
+            id.desc(),
+        ),
+        Index(
+            "ix_raw_checks_scan_latest",
+            scan_id,
+            asset_id,
+            subcategory_id,
+            checked_at.desc(),
+            id.desc(),
+        ),
     )
 
 
